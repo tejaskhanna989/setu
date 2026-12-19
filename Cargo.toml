@@ -1,0 +1,121 @@
+[workspace]
+members = [
+    "crates/setu-boot-core",
+    "crates/setu-crypto",
+    "crates/setu-cli",
+    "crates/setu-gpu-maintenance",
+    "crates/setu-dev",
+    "crates/setu-loader",
+    "crates/setu-compiler",
+    "crates/setu-drivers",
+    "crates/setu-driver-core",
+    "crates/setu-c-build",
+    "crates/setu-linux",
+    "crates/setu-driver-audio",
+    "crates/setu-driver-base",
+    "crates/setu-driver-gpu",
+    "crates/setu-driver-net",
+    "crates/setu-driver-storage",
+    "crates/setu-driver-gpu/src/metal/input",
+    "crates/setu-fingerprint",
+    "crates/setu-contracts",
+    "crates/setu-formats",
+    "crates/setu-soc-data",
+    "crates/setu-engine",
+    "crates/setu-soc",
+    "crates/setu-runtime",
+    "crates/setu-tls",
+    "xtask",
+]
+# A plain `cargo build` builds the shipped crates. `setu-dev` (research and
+# development commands) and `xtask` (development tasks, whose AArch64
+# fixtures need clang) build with `-p` or `--workspace`, as `cargo xtask
+# check` does.
+default-members = [
+    "crates/setu-boot-core",
+    "crates/setu-cli",
+    "crates/setu-gpu-maintenance",
+    "crates/setu-loader",
+    "crates/setu-compiler",
+    "crates/setu-drivers",
+    "crates/setu-driver-core",
+    "crates/setu-c-build",
+    "crates/setu-linux",
+    "crates/setu-driver-audio",
+    "crates/setu-driver-base",
+    "crates/setu-driver-gpu",
+    "crates/setu-driver-net",
+    "crates/setu-driver-storage",
+    "crates/setu-driver-gpu/src/metal/input",
+    "crates/setu-contracts",
+    "crates/setu-formats",
+    "crates/setu-soc-data",
+    "crates/setu-engine",
+    "crates/setu-soc",
+    "crates/setu-runtime",
+    "crates/setu-tls",
+]
+# The UEFI application builds for its own target with aborting panics.
+exclude = ["crates/setu-boot", "crates/setu-mesa", "third_party/smoltcp"]
+resolver = "2"
+
+[workspace.package]
+version = "0.6.7"
+edition = "2024"
+license = "GPL-2.0-or-later"
+repository = "https://github.com/tejaskhanna989/Setu"
+rust-version = "1.99"
+
+[workspace.dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", default-features = false, features = ["alloc", "derive"] }
+serde_json = "1"
+rustc_apfloat = "=0.2.3"
+sha2 = "0.10"
+hex = "0.4"
+libc = "0.2"
+tempfile = "3"
+setu-boot-core = { path = "crates/setu-boot-core" }
+setu-crypto = { path = "crates/setu-crypto" }
+setu-compiler = { path = "crates/setu-compiler" }
+setu-fingerprint = { path = "crates/setu-fingerprint" }
+setu-drivers = { path = "crates/setu-drivers" }
+setu-contracts = { path = "crates/setu-contracts" }
+setu-formats = { path = "crates/setu-formats" }
+setu-engine = { path = "crates/setu-engine" }
+setu-soc-data = { path = "crates/setu-soc-data" }
+setu-soc = { path = "crates/setu-soc" }
+setu-runtime = { path = "crates/setu-runtime" }
+setu-tls = { path = "crates/setu-tls" }
+setu-loader = { path = "crates/setu-loader" }
+setu-cli = { path = "crates/setu-cli" }
+setu-gpu-maintenance = { path = "crates/setu-gpu-maintenance" }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "warn"
+
+# Backtraces keep their files and lines; full debug information made a
+# test build's target directory 60 % larger and its links slower.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+# Large restore images spend substantial time in these crates in debug builds.
+# Keep Setu itself debuggable while using optimized hash compression code.
+[profile.dev.package.sha1]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+[patch.crates-io]
+# Canonical vendored upstream source plus the reviewed SLAAC corrections.
+smoltcp = { path = "third_party/smoltcp" }

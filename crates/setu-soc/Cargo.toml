@@ -1,0 +1,55 @@
+[package]
+name = "setu-soc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Register-level models of Apple M2 (T8112) devices"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = ["std"]
+# Fixtures the runtime's restore tests drive the USB session through.
+test-support = []
+# The emulated Magic Trackpad 2's device model, descriptors and report
+# encoder (usb::trackpad), which take GPL-2.0-only VoodooInput material:
+# setu.efi alone enables it (crates/setu-boot/Cargo.toml), never the
+# GPL-3.0-or-later CLI. setu-soc's own tests build it regardless.
+trackpad = []
+native-profile = ["setu-contracts/native-profile", "setu-engine/native-profile"]
+std = ["setu-soc-data/std", "setu-engine/std", "setu-contracts/std", "setu-formats/std", "setu-compiler/std"]
+
+[dependencies]
+setu-soc-data = { path = "../setu-soc-data", default-features = false }
+setu-engine = { path = "../setu-engine", default-features = false }
+setu-contracts = { path = "../setu-contracts", default-features = false }
+setu-crypto = { path = "../setu-crypto" }
+setu-formats = { path = "../setu-formats", default-features = false }
+setu-compiler = { path = "../setu-compiler", default-features = false }
+setu-drivers = { path = "../setu-drivers" }
+# SHA-384 for SEP evidence; SHA-1/SHA-256 and AES are setu-crypto's.
+sha2 = { version = "0.10", default-features = false }
+# SEP root derivations and secret lifetime; both work without std.
+hmac = { version = "0.12", default-features = false }
+zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
+# Setu-owned SEP system identity keys; constant-time no_std curve arithmetic.
+p256 = { version = "0.13.2", default-features = false, features = ["arithmetic", "ecdsa"] }
+p384 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdsa"] }
+hex = { version = "0.4", default-features = false, features = ["alloc"] }
+# ACM's transport encryption: AES-256-GCM with a 16-byte IV, the same
+# pinned release setu-tls takes.
+aes-gcm = { version = "=0.11.1", default-features = false, features = ["aes", "zeroize"] }
+
+[dev-dependencies]
+setu-soc-data = { path = "../setu-soc-data", features = ["test-support"] }
+setu-engine = { path = "../setu-engine", features = ["test-support"] }
+setu-formats = { path = "../setu-formats", features = ["test-support"] }
+setu-contracts = { path = "../setu-contracts", features = ["test-support"] }
+# The drivers' RAM disk, which the USB mass-storage peer tests run on.
+setu-drivers = { path = "../setu-drivers", features = ["ram-disk"] }
+# An independent AES the cipher models are checked against.
+aes = { version = "0.8", default-features = false }

@@ -1,0 +1,398 @@
+// SPDX-License-Identifier: BSD-3-Clause-Clear
+// Copyright (C) 2020-2023 MediaTek Inc.
+//! Exact PCI candidates and kept chip observations. This is not
+//! controller admission; callers still need mapped/owned PCI and WFDMA setup.
+use crate::firmware::Target;
+use alloc::{format, string::String};
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Chip {
+    /// MT7902: an MT7921-family (Connac2) chip, Linux mt7921e since 7.1.
+    Mt7902,
+    /// MT7920 (PCI 14c3:7920, experimental): an MT7961 whose MT_HW_BOUND
+    /// bit 7 is set, which `mt7921_pci_probe` names chip 0x7920. mt76 treats
+    /// it as MT7921 everywhere (`is_connac2`, `is_mt76_fw_txp`) but for its
+    /// two images (`mt792x_ram_name`, `mt792x_patch_name`).
+    Mt7920,
+    Mt7921,
+    Mt7922,
+    Mt7925,
+}
+
+impl Chip {
+    /// Whether this is a Connac2 chip of the MT7921 family (`is_mt7921`
+    /// in mt76_connac.h counts MT7902, MT7921 and MT7922).
+    pub fn connac2(self) -> bool {
+        self != Self::Mt7925
+    }
+
+    /// The TX ring of MCU commands to WM: 15 on MT7925 and MT7902
+    /// (`MT7902_TXQ_MCU_WM`), 17 on MT7921/22.
+    pub fn mcu_wm_queue(self) -> u32 {
+        match self {
+            Self::Mt7925 | Self::Mt7902 => 15,
+            Self::Mt7920 | Self::Mt7921 | Self::Mt7922 => 17,
+        }
+    }
+
+    /// Whether events move to the WA receive ring (ring 4) once firmware
+    /// runs; MT7902 keeps them on ring 0, as MT7925 does (`has_mcu_wa`).
+    pub fn has_mcu_wa(self) -> bool {
+        matches!(self, Self::Mt7920 | Self::Mt7921 | Self::Mt7922)
+    }
+
+    /// Entries of the receive ring of MCU events: 512 where it carries
+    /// every event (`MT7902_RX_MCU_RING_SIZE`), 8 where WA takes over.
+    ///
+    /// MT7902 takes 256: Setu polls the ring, and every receive buffer
+    /// takes a page of the low DMA pool, which on a laptop whose firmware
+    /// leaves only 16 MiB below 4 GiB could not hold Linux's 512 and 1536
+    /// beside the storage and USB rings (`Ring(Memory(OutOfMemory))`).
+    pub fn mcu_event_entries(self) -> usize {
+        match self {
+            Self::Mt7920 | Self::Mt7921 | Self::Mt7922 => 8,
+            Self::Mt7902 => 256,
+            Self::Mt7925 => 512,
+        }
+    }
+
+    /// Entries of the data receive ring: `MT7921_RX_RING_SIZE`, 512 on
+    /// MT7902 for the pool, as [`Self::mcu_event_entries`] says.
+    pub fn data_rx_entries(self) -> usize {
+        match self {
+            Self::Mt7902 => 512,
+            _ => 1536,
+        }
+    }
+
+    pub fn patch_name(self) -> &'static str {
+        match self {
+            Self::Mt7902 => "mediatek/WIFI_MT7902_patch_mcu_1_1_hdr.bin",
+            Self::Mt7920 => "mediatek/WIFI_MT7961_patch_mcu_1a_2_hdr.bin",
+            Self::Mt7921 => "mediatek/WIFI_MT7961_patch_mcu_1_2_hdr.bin",
+            Self::Mt7922 => "mediatek/WIFI_MT7922_patch_mcu_1_1_hdr.bin",
+            Self::Mt7925 => "mediatek/mt7925/WIFI_MT7925_PATCH_MCU_1_1_hdr.bin",
+        }
+    }
+
+    /// The binding of this chip's two images before any boot observed the
+    /// adapter. The chip alone selects them, as in Linux's mt792x, which
+    /// names one patch and one RAM image per chip, so setup can supply them
+    /// for a PC it never ran on.
+    pub fn target(self) -> Target<'static> {
+        Target {
+            driver: "wifi-mt792x",
+            hardware: match self {
+                Self::Mt7902 => "pci:14c3:7902",
+                Self::Mt7920 => "pci:14c3:7920",
+                Self::Mt7921 => "pci:14c3:7961",
+                Self::Mt7922 => "pci:14c3:7922",
+                Self::Mt7925 => "pci:14c3:7925",
+            },
+            revision: "linux-firmware",
+            board: None,
+        }
+    }
+
+    /// The chip of the PCI device ID `device` of vendor 14c3.
+    pub fn of_pci(device: u16) -> Option<Self> {
+        match device {
+            0x7902 => Some(Self::Mt7902),
+            // Only the MT7920's own ID: an MT7961 (or 0608) whose bound
+            // bit says MT7920 is still refused, its setup having written
+            // MT7921's images alone.
+            0x7920 => Some(Self::Mt7920),
+            0x7961 | 0x0608 => Some(Self::Mt7921),
+            0x7922 | 0x0616 => Some(Self::Mt7922),
+            0x7925 | 0x0717 => Some(Self::Mt7925),
+            _ => None,
+        }
+    }
+
+    pub fn ram_name(self) -> &'static str {
+        match self {
+            Self::Mt7902 => "mediatek/WIFI_RAM_CODE_MT7902_1.bin",
+            Self::Mt7920 => "mediatek/WIFI_RAM_CODE_MT7961_1a.bin",
+            Self::Mt7921 => "mediatek/WIFI_RAM_CODE_MT7961_1.bin",
+            Self::Mt7922 => "mediatek/WIFI_RAM_CODE_MT7922_1.bin",
+            Self::Mt7925 => "mediatek/mt7925/WIFI_RAM_CODE_MT7925_1_1.bin",
+        }
+    }
+
+    pub(crate) fn uses_patch_start(self, address: u32) -> bool {
+        address == 0x0020_0000
+            || address == 0x0090_0000
+            || (self == Self::Mt7925 && address == 0xe000_2800)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct PciIdentity {
+    pub vendor: u16,
+    pub device: u16,
+    pub subsystem_vendor: u16,
+    pub subsystem_device: u16,
+    pub revision: u8,
+}
+
+impl PciIdentity {
+    /// The chip the function's IDs name, before its registers confirm it:
+    /// MediaTek's IDs, and ITTIM's MT7922 (vendor 0b48), as Linux's
+    /// `mt7921_pci_device_table` lists it.
+    pub fn chip(self) -> Option<Chip> {
+        match (self.vendor, self.device) {
+            (0x14c3, device) => Chip::of_pci(device),
+            (0x0b48, 0x7922) => Some(Chip::Mt7922),
+            _ => None,
+        }
+    }
+}
+
+/// Whether the MediaTek driver takes a function of `vendor`:`device`
+/// ([`PciIdentity::chip`]). Each chip it names installs its Connac rings
+/// as an MT7925's, about 20 MiB of 4 KiB buffers that a 32-bit ring needs
+/// below 4 GiB, so the boot reserves its larger low DMA pool for them
+/// (setu-boot's `MT792X_LOW_DMA_PAGES`). An MT7921 (14c3:7961) on the
+/// 16 MiB pool failed `Ring(Memory(OutOfMemory))` as the MT7922 had.
+pub fn takes(vendor: u16, device: u16) -> bool {
+    PciIdentity {
+        vendor,
+        device,
+        subsystem_vendor: 0,
+        subsystem_device: 0,
+        revision: 0,
+    }
+    .chip()
+    .is_some()
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Identity {
+    pub pci: PciIdentity,
+    pub chip: Chip,
+    /// Unmodified MT_HW_CHIPID, MT_HW_REV and conditional MT_HW_BOUND reads.
+    pub raw_chip: u32,
+    pub raw_revision: u32,
+    pub raw_bound: Option<u32>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum IdentityError {
+    UnsupportedPci(PciIdentity),
+    FailedRegisterRead,
+    MissingBoundObservation,
+    UnsupportedChip {
+        raw_chip: u32,
+        raw_bound: Option<u32>,
+    },
+}
+
+impl Identity {
+    /// Classify observations without substituting a chip identity from
+    /// PCI marketing names. MT7961's bound bit 7 selects the distinct MT7920
+    /// firmware family, which this initial slice does not admit.
+    pub fn observed(
+        pci: PciIdentity,
+        raw_chip: u32,
+        raw_revision: u32,
+        raw_bound: Option<u32>,
+    ) -> Result<Self, IdentityError> {
+        let Some(chip) = pci.chip() else {
+            return Err(IdentityError::UnsupportedPci(pci));
+        };
+        let expected = match chip {
+            Chip::Mt7902 => 0x7902,
+            // `mt7921_pci_probe` reads MT7961 and renames it by the bound.
+            Chip::Mt7920 | Chip::Mt7921 => 0x7961,
+            Chip::Mt7922 => 0x7922,
+            Chip::Mt7925 => 0x7925,
+        };
+        if raw_chip == u32::MAX || raw_revision == u32::MAX || raw_bound == Some(u32::MAX) {
+            return Err(IdentityError::FailedRegisterRead);
+        }
+        let bound_read = matches!(chip, Chip::Mt7920 | Chip::Mt7921);
+        if bound_read && raw_bound.is_none() {
+            return Err(IdentityError::MissingBoundObservation);
+        }
+        // mt76_chip: the low half of MT_HW_CHIPID.
+        if raw_chip & 0xffff != expected
+            // BIT(7) of MT_HW_BOUND: set on an MT7920, clear on an MT7921.
+            || (bound_read && raw_bound.is_some_and(|v| v & 0x80 != 0) != (chip == Chip::Mt7920))
+        {
+            return Err(IdentityError::UnsupportedChip {
+                raw_chip,
+                raw_bound,
+            });
+        }
+        Ok(Self {
+            pci,
+            chip,
+            raw_chip,
+            raw_revision,
+            raw_bound,
+        })
+    }
+
+    pub fn hardware_key(&self) -> String {
+        let p = self.pci;
+        format!(
+            "pci:{:04x}:{:04x}:subsys:{:04x}:{:04x}:rev:{:02x}",
+            p.vendor, p.device, p.subsystem_vendor, p.subsystem_device, p.revision
+        )
+    }
+
+    pub fn revision_key(&self) -> String {
+        match self.raw_bound {
+            Some(bound) => format!(
+                "chip-{:08x}-hwrev-{:08x}-bound-{bound:08x}",
+                self.raw_chip, self.raw_revision
+            ),
+            None => format!(
+                "chip-{:08x}-hwrev-{:08x}-bound-unobserved",
+                self.raw_chip, self.raw_revision
+            ),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn pci(device: u16) -> PciIdentity {
+        PciIdentity {
+            vendor: 0x14c3,
+            device,
+            subsystem_vendor: 0x1028,
+            subsystem_device: 0x1234,
+            revision: 3,
+        }
+    }
+    #[test]
+    fn every_chip_the_driver_takes_gets_the_larger_low_dma_pool() {
+        for (vendor, device) in [
+            (0x14c3, 0x7961),
+            (0x14c3, 0x0608),
+            (0x14c3, 0x7922),
+            (0x14c3, 0x0616),
+            (0x0b48, 0x7922),
+            (0x14c3, 0x7925),
+            (0x14c3, 0x0717),
+            (0x14c3, 0x7902),
+        ] {
+            assert!(takes(vendor, device), "{vendor:04x}:{device:04x}");
+        }
+        assert!(takes(0x14c3, 0x7920), "MT7920");
+        // Another vendor's 7922 is not ITTIM's, nor its 7920 MediaTek's.
+        for (vendor, device) in [(0x8086, 0x7922), (0x0b48, 0x7920)] {
+            assert!(!takes(vendor, device), "{vendor:04x}:{device:04x}");
+        }
+    }
+
+    #[test]
+    fn exact_ids_require_real_chip_and_bound_observations() {
+        for (device, raw, chip) in [
+            (0x7961, 0x7961, Chip::Mt7921),
+            (0x0608, 0x7961, Chip::Mt7921),
+            (0x7922, 0x7922, Chip::Mt7922),
+            (0x0616, 0x7922, Chip::Mt7922),
+            (0x7925, 0x7925, Chip::Mt7925),
+            (0x0717, 0x7925, Chip::Mt7925),
+        ] {
+            let identity =
+                Identity::observed(pci(device), raw, 0x1234_0010, Some(0x1111_1100)).unwrap();
+            assert_eq!(identity.chip, chip);
+            assert_eq!(identity.raw_revision, 0x1234_0010);
+            assert!(matches!(
+                Identity::observed(pci(device), raw ^ 1, 1, Some(0)),
+                Err(IdentityError::UnsupportedChip { .. })
+            ));
+        }
+        assert_eq!(
+            Identity::observed(pci(0x0608), 0x7961, 1, None),
+            Err(IdentityError::MissingBoundObservation)
+        );
+        assert_eq!(
+            Identity::observed(pci(0x7920), 0x7961, 1, None),
+            Err(IdentityError::MissingBoundObservation)
+        );
+        assert!(matches!(
+            Identity::observed(pci(0x0608), 0x7961, 1, Some(0x80)),
+            Err(IdentityError::UnsupportedChip { .. })
+        ));
+        for (raw, rev, bound) in [
+            (u32::MAX, 1, Some(0)),
+            (0x7961, u32::MAX, Some(0)),
+            (0x7961, 1, Some(u32::MAX)),
+        ] {
+            assert_eq!(
+                Identity::observed(pci(0x0608), raw, rev, bound),
+                Err(IdentityError::FailedRegisterRead)
+            );
+        }
+        assert_ne!(
+            Identity::observed(pci(0x0608), 0x7961, 1, Some(0))
+                .unwrap()
+                .hardware_key(),
+            Identity::observed(pci(0x7961), 0x7961, 1, Some(0))
+                .unwrap()
+                .hardware_key()
+        );
+    }
+    /// `mt7921_pci_probe`: chip 0x7961 with MT_HW_BOUND BIT(7) is chip
+    /// 0x7920, whose images `mt792x_ram_name` and `mt792x_patch_name` name.
+    /// Only PCI 14c3:7920 is taken as one.
+    #[test]
+    fn an_mt7920_is_its_own_id_with_the_mt7920_bound_and_its_own_images() {
+        let identity = Identity::observed(pci(0x7920), 0x0001_7961, 0x8a00, Some(0x80)).unwrap();
+        assert_eq!(identity.chip, Chip::Mt7920);
+        assert_eq!(
+            identity.revision_key(),
+            "chip-00017961-hwrev-00008a00-bound-00000080"
+        );
+        assert!(identity.hardware_key().starts_with("pci:14c3:7920:"));
+        // Without the bound bit, or with another chip, it is no MT7920.
+        for (raw, bound) in [(0x7961, 0), (0x7961, 0x7f), (0x7920, 0x80), (0x7922, 0x80)] {
+            assert!(
+                matches!(
+                    Identity::observed(pci(0x7920), raw, 1, Some(bound)),
+                    Err(IdentityError::UnsupportedChip { .. })
+                ),
+                "{raw:x} {bound:x}"
+            );
+        }
+        // An MT7961 or 0608 with the bound bit stays refused.
+        for device in [0x7961, 0x0608] {
+            assert!(matches!(
+                Identity::observed(pci(device), 0x7961, 1, Some(0x80)),
+                Err(IdentityError::UnsupportedChip { .. })
+            ));
+        }
+        let chip = Chip::Mt7920;
+        assert_eq!(chip.ram_name(), "mediatek/WIFI_RAM_CODE_MT7961_1a.bin");
+        assert_eq!(
+            chip.patch_name(),
+            "mediatek/WIFI_MT7961_patch_mcu_1a_2_hdr.bin"
+        );
+        assert_eq!(chip.target().hardware, "pci:14c3:7920");
+        // MT7921's rings and queues.
+        assert!(chip.connac2() && chip.has_mcu_wa());
+        assert_eq!(chip.mcu_wm_queue(), Chip::Mt7921.mcu_wm_queue());
+        assert_eq!(chip.mcu_event_entries(), Chip::Mt7921.mcu_event_entries());
+        assert_eq!(chip.data_rx_entries(), Chip::Mt7921.data_rx_entries());
+    }
+
+    #[test]
+    fn ittims_mt7922_is_an_mt7922_and_no_other_of_its_ids_is_a_chip() {
+        let ittim = |device| PciIdentity {
+            vendor: 0x0b48,
+            ..pci(device)
+        };
+        assert_eq!(ittim(0x7922).chip(), Some(Chip::Mt7922));
+        let identity = Identity::observed(ittim(0x7922), 0x7922, 1, None).unwrap();
+        assert_eq!(identity.chip, Chip::Mt7922);
+        assert!(identity.hardware_key().starts_with("pci:0b48:7922:"));
+        for device in [0x7961, 0x7925, 0x0616] {
+            assert_eq!(ittim(device).chip(), None);
+        }
+    }
+}

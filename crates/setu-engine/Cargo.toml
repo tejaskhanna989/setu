@@ -1,0 +1,38 @@
+[package]
+name = "setu-engine"
+version.workspace = true
+edition.workspace = true
+license = "GPL-2.0-or-later AND BSD-3-Clause"
+description = "Execution of translated ARM64 code: code cache, dispatch, guest memory and system state"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+default = ["std"]
+test-support = ["setu-compiler/test-support"]
+native-profile = ["setu-contracts/native-profile"]
+std = ["serde/std", "serde_json/std", "setu-compiler/std", "setu-contracts/std", "setu-formats/std", "dep:tempfile", "dep:libc"]
+
+[dependencies]
+serde.workspace = true
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+tempfile = { workspace = true, optional = true }
+libc = { workspace = true, optional = true }
+hex = { version = "0.4", default-features = false, features = ["alloc"] }
+miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }
+setu-compiler = { path = "../setu-compiler", default-features = false }
+setu-contracts = { path = "../setu-contracts", default-features = false }
+setu-crypto = { path = "../setu-crypto" }
+setu-formats = { path = "../setu-formats", default-features = false }
+
+[build-dependencies]
+setu-fingerprint = { path = "../setu-fingerprint" }
+
+[dev-dependencies]
+anyhow.workspace = true
+setu-compiler = { path = "../setu-compiler", features = ["test-support"] }
+setu-contracts = { path = "../setu-contracts", features = ["test-support"] }

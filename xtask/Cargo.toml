@@ -1,0 +1,43 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Setu's development tasks (cargo xtask)"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+setu-engine.workspace = true
+setu-contracts = { path = "../crates/setu-contracts", default-features = false }
+setu-formats = { path = "../crates/setu-formats", default-features = false }
+# Which AMD graphics generations serve the Metal device, which `gpu radv-test`
+# compares with what RADV reports.
+setu-driver-core = { path = "../crates/setu-driver-core" }
+anyhow.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+libc.workspace = true
+tempfile.workspace = true
+setu-cli.workspace = true
+setu-compiler.workspace = true
+setu-drivers = { workspace = true, features = ["metal-vulkan"] }
+setu-loader.workspace = true
+setu-runtime.workspace = true
+# The LAN peer's frames (`boot::lan::wire`).
+smoltcp = { version = "0.14", default-features = false, features = ["medium-ethernet", "proto-ipv4"] }
+object = { version = "0.37", features = ["read"] }
+plist = "1"
+quick-xml = "0.42"
+sha1 = "0.10"
+sha2.workspace = true
+shlex = "2"
+zip = { version = "4", default-features = false, features = ["deflate"] }
+
+[build-dependencies]
+object = { version = "0.37", features = ["read"] }
+
+[lints]
+workspace = true

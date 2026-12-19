@@ -1,0 +1,95 @@
+[package]
+name = "setu-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+# Setu's source here is GPL-2.0-or-later. The `setu` binary links Apache-2.0
+# crates and no GPL-2.0-only code, so it is distributed as a whole under
+# GPL-3.0-or-later (NOTICE).
+description = "The setu command: prepares the USB installer that boots macOS on a PC through Setu"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "setu"
+path = "src/main.rs"
+
+[features]
+# The AMD and Intel GPU ports' firmware on the sticks `setu` makes, as the
+# boot image `cargo xtask boot build` makes holds amdgpu, xe and i915 outside
+# a release. The release workflow builds `setu` without default features and
+# its image without the ports (`.github/workflows/release.yml`).
+default = ["amdgpu-port", "intel-port"]
+amdgpu-port = ["setu-loader/amdgpu-port"]
+intel-port = ["setu-loader/xe-port", "setu-loader/i915-port"]
+# Set only by `--all-features` gates (`cargo xtask check`), whose feature
+# unification gives setu-soc its `trackpad` here; it lifts the build's
+# refusal of a setu-soc with the GPL-2.0-only trackpad (src/lib.rs). A
+# shipped CLI (`xtask dist`, `-p setu-cli`) never sets it.
+workspace-check = []
+
+[dependencies]
+setu-gpu-maintenance.workspace = true
+setu-soc-data = { path = "../setu-soc-data", default-features = false }
+setu-engine = { path = "../setu-engine" }
+setu-contracts = { path = "../setu-contracts" }
+setu-formats = { path = "../setu-formats", default-features = false }
+anyhow.workspace = true
+clap.workspace = true
+serde = { workspace = true, features = ["std"] }
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tempfile.workspace = true
+setu-drivers.workspace = true
+setu-boot-core.workspace = true
+setu-soc.workspace = true
+setu-runtime.workspace = true
+setu-loader.workspace = true
+aes = "0.8"
+base64 = "0.22"
+ctr = "0.9"
+getrandom = "0.2"
+hkdf = "0.12"
+hmac = "0.12"
+hpke ={ version = "0.13", default-features = false, features = ["alloc", "p256"] }
+p256 = { version = "0.13", features = ["pkcs8", "pem"] }
+plist = "1"
+zeroize = "1"
+libc.workspace = true
+sha1 = "0.10"
+crc32fast = "1"
+miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"] }
+ruzstd = "0.8"
+zip = { version = "4", default-features = false, features = ["deflate"] }
+cliclack = "0.5"
+indicatif = "0.18"
+console = "0.16"
+
+# HTTPS through the operating system's TLS and trust store on Windows
+# (SChannel) and macOS (Security.framework), and through rustls with the
+# webpki roots elsewhere.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "native-tls"] }
+
+[target.'cfg(not(any(windows, target_os = "macos")))'.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+
+# Setup's disk backend on Windows: storage and volume control codes.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    "Win32_System_SystemInformation",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[lints]
+workspace = true

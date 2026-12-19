@@ -1,0 +1,71 @@
+[package]
+name = "setu-driver-gpu"
+links = "setu_driver_gpu"
+version.workspace = true
+edition.workspace = true
+# Setu's own code is GPL-2.0-or-later; Linux-derived ports retain their GPL
+# notices, Mesa, NVIDIA and Intel sources their MIT notices, and the LLVM
+# patches keep the terms of the upstream files they change.
+license = "GPL-2.0-or-later AND GPL-2.0-only AND MIT AND BSD-3-Clause AND Apache-2.0 WITH LLVM-exception"
+description = "PC GPU discovery, the nouveau port and Setu's Metal device"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+# Common native Linux kernel services; selecting this attaches no GPU.
+linux-kernel = ["dep:cc", "dep:setu-c-build", "setu-c-build/linux", "dep:setu-linux", "setu-linux/kernel"]
+# DRM's core and helpers with their registrations, which every driver port
+# builds over; selecting this attaches no GPU.
+linux-drm = ["linux-kernel", "setu-c-build/linux-registry"]
+# nouveau's hardware resource manager (NVKM), compiled unchanged; it reaches
+# no device until the kernel services it imports are supplied.
+nouveau-port = ["linux-drm"]
+# amdgpu with its display core, compiled unchanged; its unit joins the
+# image's registrations and AMD's stack its GPUs.
+amdgpu-port = ["linux-drm"]
+# Intel's xe with the display code it shares with i915, compiled unchanged;
+# no boot starts it yet.
+xe-port = ["linux-drm"]
+# Intel's i915 for the GPUs xe does not drive, compiled unchanged with its
+# own build of the display code it shares with xe.
+i915-port = ["linux-drm"]
+# Setu's Metal device over the internal Vulkan boundary; no Vulkan driver.
+metal = ["dep:setu-contracts"]
+# The Metal device's native backend over a loaded Vulkan driver (NVK).
+metal-vulkan = ["metal", "dep:ash"]
+# The image links the Metal compiler's C (`crates/setu-mesa`).
+metal-linked = ["metal-vulkan"]
+# Test builds only: holds the Metal device to `SETU_VRAM_CAP_MIB` MiB of
+# device memory when the build sets it, so a GPU with much memory takes the
+# paths of one with little.
+vram-cap = ["metal"]
+
+[dependencies]
+setu-linux = { path = "../setu-linux", optional = true }
+setu-driver-base = { path = "../setu-driver-base" }
+setu-driver-core = { path = "../setu-driver-core" }
+setu-crypto = { path = "../setu-crypto" }
+# The call gate contract the Metal service is entered through.
+setu-contracts = { path = "../setu-contracts", default-features = false, optional = true }
+# Vulkan bindings for the Metal device's native backend; no loader is linked.
+ash = { version = "0.38", default-features = false, optional = true }
+triomphe = { version = "=0.1.16", default-features = false }
+
+[dev-dependencies]
+setu-driver-base = { path = "../setu-driver-base", features = ["test-support"] }
+sha2 = { version = "0.10", default-features = false }
+# The drivers' own ID and firmware tables are checked against the pinned
+# recipes the boot selects, which the loader holds only with the ports.
+setu-loader = { path = "../setu-loader", features = ["amdgpu-port", "xe-port", "i915-port"] }
+
+[build-dependencies]
+# Which AMD graphics generations serve the Metal device, for amdgpu's table.
+setu-driver-core = { path = "../setu-driver-core" }
+# GPU composite imports are checked against their actual archive members.
+object = { version = "0.37", default-features = false, features = ["read"] }
+cc = { version = "1", optional = true, features = ["parallel"] }
+setu-c-build = { path = "../setu-c-build", optional = true }

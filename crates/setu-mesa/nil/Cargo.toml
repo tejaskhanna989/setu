@@ -1,0 +1,20 @@
+[package]
+name = "setu-mesa-nil"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+name = "nil"
+path = "../../../third_party/mesa/src/nouveau/nil/lib.rs"
+
+[lints.rust]
+warnings = "allow"
+
+[dependencies]
+std = { package = "setu-mesa-std", path = "../std" }
+bitview = { package = "setu-mesa-bitview", path = "../bitview" }
+nil_rs_bindings = { package = "setu-mesa-nil-bindings", path = "../nil-bindings" }
+nvidia_headers = { package = "setu-mesa-nvidia-headers", path = "../nvidia-headers" }
+paste = "1"

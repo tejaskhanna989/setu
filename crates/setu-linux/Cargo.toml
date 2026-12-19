@@ -1,0 +1,37 @@
+[package]
+name = "setu-linux"
+version.workspace = true
+edition.workspace = true
+license = "GPL-2.0-or-later AND GPL-2.0-only AND MIT AND BSD-3-Clause"
+description = "Linux kernel services for running unchanged Linux driver code"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+links = "setu_linux"
+
+[lints]
+workspace = true
+
+[features]
+# Default builds require no external Linux source.
+kernel = ["dep:setu-driver-core", "dep:cc", "dep:setu-c-build", "setu-c-build/linux-registry", "setu-driver-base/linux-kernel"]
+
+# Bounded original C execution on the hosted continuation adapter.
+hosted-runtime = ["kernel", "setu-driver-base/test-support"]
+# Standalone C suites and original task fixture executables.
+hosted-test-support = ["hosted-runtime"]
+
+[dependencies]
+setu-driver-core = { path = "../setu-driver-core", optional = true }
+setu-driver-base = { path = "../setu-driver-base" }
+setu-crypto = { path = "../setu-crypto" }
+zeroize = { version = "1.9", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+libc = "0.2"
+tempfile = "3"
+setu-driver-base = { path = "../setu-driver-base", features = ["test-support"] }
+
+[build-dependencies]
+cc = { version = "1", optional = true, features = ["parallel"] }
+setu-c-build = { path = "../setu-c-build", optional = true }

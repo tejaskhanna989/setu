@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tejaskhanna989.github.io/setu/sitemap.xml

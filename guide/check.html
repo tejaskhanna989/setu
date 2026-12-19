@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 1: Will my PC work? · Setu install guide</title>
+<meta name="description" content="Answer five questions about your PC and see whether Setu can run macOS on it.">
+<link rel="icon" href="../logo.png" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<link rel="canonical" href="https://tejaskhanna989.github.io/setu/guide/check.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Setu">
+<meta property="og:title" content="Step 1: Will my PC work? · Setu install guide">
+<meta property="og:description" content="Answer five questions about your PC and see whether Setu can run macOS on it.">
+<meta property="og:url" content="https://tejaskhanna989.github.io/setu/guide/check.html">
+<meta property="og:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="theme-color" content="#0B0E2A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body data-page="check" data-stage="1">
+<div class="shell">
+<main id="main">
+  <p class="step-of enter">Step 1 of 4</p>
+  <h1 class="enter">Will my PC work?</h1>
+  <p class="lede enter d1">Five questions, all answerable from Windows, and the answer right here. Graphics matter most. Your answers stay in this browser and shape the rest of the guide.</p>
+
+  <form id="checker" class="checker enter d2" onsubmit="return false">
+    <div class="q"><fieldset>
+      <legend><span class="n" aria-hidden="true">1</span>Laptop or desktop?</legend>
+      <div class="opts">
+        <div class="opt"><input type="radio" name="form" value="laptop" id="f-l"><label for="f-l"><b>Laptop</b></label></div>
+        <div class="opt"><input type="radio" name="form" value="desktop" id="f-d"><label for="f-d"><b>Desktop</b></label></div>
+      </div>
+    </fieldset></div>
+
+    <div class="q"><fieldset>
+      <legend><span class="n" aria-hidden="true">2</span>Who made it?</legend>
+      <p class="how">For a PC you built, pick the motherboard's brand. This sets which key starts it from the stick.</p>
+      <div class="opts">
+        <div class="opt"><input type="radio" name="brand" value="asus" id="b-asus"><label for="b-asus"><b>ASUS</b></label></div>
+        <div class="opt"><input type="radio" name="brand" value="lenovo" id="b-len"><label for="b-len"><b>Lenovo</b></label></div>
+        <div class="opt"><input type="radio" name="brand" value="hp" id="b-hp"><label for="b-hp"><b>HP</b></label></div>
+        <div class="opt"><input type="radio" name="brand" value="dell" id="b-dell"><label for="b-dell"><b>Dell or Alienware</b></label></div>
+        <div class="opt"><input type="radio" name="brand" value="msi" id="b-msi"><label for="b-msi"><b>MSI</b></label></div>
+        <div class="opt"><input type="radio" name="brand" value="acer" id="b-acer"><label for="b-acer"><b>Acer</b></label></div>
+        <div class="opt"><input type="radio" name="brand" value="gigabyte" id="b-giga"><label for="b-giga"><b>Gigabyte</b></label></div>
+        <div class="opt"><input type="radio" name="brand" value="asrock" id="b-asr"><label for="b-asr"><b>ASRock</b></label></div>
+        <div class="opt"><input type="radio" name="brand" value="other" id="b-oth"><label for="b-oth"><b>Another brand</b></label></div>
+      </div>
+    </fieldset></div>
+
+    <div class="q"><fieldset>
+      <legend><span class="n" aria-hidden="true">3</span>Which graphics?</legend>
+      <p class="how">Press <kbd class="key">Ctrl</kbd> <kbd class="key">Shift</kbd> <kbd class="key">Esc</kbd> for Task Manager, then Performance. The GPU entries name it. Laptops often show two: pick the NVIDIA or Radeon one if there is one.</p>
+      <div class="opts">
+        <div class="opt"><input type="radio" name="gpu" value="nv-new" id="g1"><label for="g1"><b><i class="dot w" aria-hidden="true"></i>NVIDIA GTX 16, RTX 20 to 50</b><small>Like GTX 1650, RTX 3060, RTX 4070</small></label></div>
+        <div class="opt"><input type="radio" name="gpu" value="amd-rx67" id="g2"><label for="g2"><b><i class="dot x" aria-hidden="true"></i>AMD Radeon RX 6000 or 7000</b><small>Like RX 6600, RX 7800 XT</small></label></div>
+        <div class="opt"><input type="radio" name="gpu" value="intel-igpu" id="g3"><label for="g3"><b><i class="dot x" aria-hidden="true"></i>Intel Iris Xe or UHD</b><small>Built into the processor</small></label></div>
+        <div class="opt"><input type="radio" name="gpu" value="amd-apu" id="g4"><label for="g4"><b><i class="dot t" aria-hidden="true"></i>AMD Radeon, built into a Ryzen</b><small>Like Radeon 680M, Vega 8</small></label></div>
+        <div class="opt"><input type="radio" name="gpu" value="amd-rx9" id="g5"><label for="g5"><b><i class="dot t" aria-hidden="true"></i>AMD Radeon RX 9000</b><small>Like RX 9070 XT</small></label></div>
+        <div class="opt"><input type="radio" name="gpu" value="amd-old" id="g6"><label for="g6"><b><i class="dot n" aria-hidden="true"></i>AMD Radeon RX 400 or 500</b><small>Like RX 580</small></label></div>
+        <div class="opt"><input type="radio" name="gpu" value="nv-old" id="g7"><label for="g7"><b><i class="dot n" aria-hidden="true"></i>NVIDIA older than GTX 16</b><small>Like GTX 1060, GTX 970</small></label></div>
+        <div class="opt"><input type="radio" name="gpu" value="other" id="g8"><label for="g8"><b><i class="dot u" aria-hidden="true"></i>Something else</b><small>Intel Arc, Radeon RX 5000, Vega…</small></label></div>
+      </div>
+    </fieldset></div>
+
+    <div class="q"><fieldset>
+      <legend><span class="n" aria-hidden="true">4</span>How much memory?</legend>
+      <p class="how">Task Manager → Performance → Memory. The big number at the top right.</p>
+      <div class="opts">
+        <div class="opt"><input type="radio" name="ram" value="lt8" id="r0"><label for="r0"><b>Under 8 GB</b></label></div>
+        <div class="opt"><input type="radio" name="ram" value="8" id="r8"><label for="r8"><b>8 GB</b></label></div>
+        <div class="opt"><input type="radio" name="ram" value="12" id="r12"><label for="r12"><b>12 GB</b></label></div>
+        <div class="opt"><input type="radio" name="ram" value="16" id="r16"><label for="r16"><b>16 GB</b></label></div>
+        <div class="opt"><input type="radio" name="ram" value="32" id="r32"><label for="r32"><b>32 GB or more</b></label></div>
+      </div>
+    </fieldset></div>
+
+    <div class="q"><fieldset>
+      <legend><span class="n" aria-hidden="true">5</span>How will it get internet?</legend>
+      <p class="how">For macOS, once it's installed. With a stick of 32 GB or more, the install itself needs no internet at all.</p>
+      <div class="opts">
+        <div class="opt"><input type="radio" name="net" value="ethernet" id="n1"><label for="n1"><b>Ethernet cable</b></label></div>
+        <div class="opt"><input type="radio" name="net" value="wifi" id="n2"><label for="n2"><b>Wi-Fi</b></label></div>
+        <div class="opt"><input type="radio" name="net" value="phone" id="n3"><label for="n3"><b>Phone over USB</b><small>Android or iPhone</small></label></div>
+        <div class="opt"><input type="radio" name="net" value="none" id="n4"><label for="n4"><b>None of these</b></label></div>
+      </div>
+      <div class="wifi-pick" id="wifi-pick" hidden>
+        <p class="how" style="margin:0 0 14px">Which Wi-Fi card? Device Manager → Network adapters names it.</p>
+        <fieldset>
+          <legend class="sr">Wi-Fi card</legend>
+          <h3><i class="dot w" aria-hidden="true"></i>Works in macOS's own Wi-Fi menu</h3>
+          <div class="opts">
+            <div class="opt"><input type="radio" name="wifi" value="rtl8852ce" id="w1"><label for="w1"><b>Realtek RTL8852CE</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="ax201" id="w2"><label for="w2"><b>Intel AX201</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="ax211" id="w3"><label for="w3"><b>Intel AX211</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="mt7922" id="w4"><label for="w4"><b>MediaTek MT7922 / AMD RZ616</b></label></div>
+          </div>
+          <h3><i class="dot x" aria-hidden="true"></i>Experimental</h3>
+          <div class="opts">
+            <div class="opt"><input type="radio" name="wifi" value="ax200" id="w5"><label for="w5"><b>Intel AX200</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="ax210" id="w6"><label for="w6"><b>Intel AX210</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="be200" id="w7"><label for="w7"><b>Intel BE200</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="be201" id="w8"><label for="w8"><b>Intel BE201</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="mt7902" id="w9"><label for="w9"><b>MediaTek MT7902</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="mt7920" id="w10"><label for="w10"><b>MediaTek MT7920</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="mt7921" id="w11"><label for="w11"><b>MediaTek MT7921</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="mt7925" id="w12"><label for="w12"><b>MediaTek MT7925</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="rtl8822ce" id="w13"><label for="w13"><b>Realtek RTL8822CE</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="rtl8821ce" id="w14"><label for="w14"><b>Realtek RTL8821CE</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="rtl8852be" id="w15"><label for="w15"><b>Realtek RTL8852BE</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="bcm4350" id="w16"><label for="w16"><b>Broadcom BCM4350</b><small>Dell DW1820A, WPA2 only</small></label></div>
+          </div>
+          <h3><i class="dot n" aria-hidden="true"></i>No driver yet</h3>
+          <div class="opts">
+            <div class="opt"><input type="radio" name="wifi" value="intel-old" id="w17"><label for="w17"><b>Intel older than AX200</b><small>3165, 8260, 9260…</small></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="bcm-other" id="w18"><label for="w18"><b>Another Broadcom card</b></label></div>
+            <div class="opt"><input type="radio" name="wifi" value="unknown" id="w19"><label for="w19"><b>I don't know</b></label></div>
+          </div>
+        </fieldset>
+      </div>
+    </fieldset></div>
+  </form>
+
+  <div class="verdict-dock">
+    <section class="verdict" id="verdict" aria-live="polite" aria-labelledby="verdict-h" data-tone="wait"><h2 id="verdict-h">Your verdict appears here</h2><p class="vsub">It needs JavaScript. Without it, the <a href="reference.html#hardware">hardware list</a> has the same answers.</p></section>
+    <p class="stuck">Not sure about an answer? Post a screenshot in <a href="https://discord.gg/M66z9fPJy5">#help on Discord</a>. <button id="reset" type="button" class="btn btn-line" style="padding:8px 12px;font-size:14px;margin-left:6px">Clear my answers</button></p>
+  </div>
+
+  <a class="next" href="prepare.html"><small>Next, step 2 of 4</small><b>Prepare</b><span>Make 60 GB of empty space and turn off one firmware setting.</span><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+  <a class="back" href="index.html">Back to the start</a>
+</main>
+</div>
+<script src="pages.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

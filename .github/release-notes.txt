@@ -1,0 +1,35 @@
+## Install
+
+Download the archive for your system, unpack it and plug in the USB stick. Then run one of these in the unpacked folder.
+
+Make a new stick (this erases it):
+
+```
+sudo ./setu
+```
+
+Update an existing Setu stick to v@VERSION@:
+
+```
+sudo ./setu update
+```
+
+On Windows, open Terminal with Run as administrator and write `.\setu.exe` in place of `sudo ./setu`.
+
+On macOS, setu is not notarized. If macOS says it cannot be opened, run this once in the unpacked folder:
+
+```
+xattr -d com.apple.quarantine setu
+```
+
+Then boot the PC from the stick.
+
+## Changes
+
+## Boot log
+
+If Setu does not work, save the boot log and include `log.txt` in your report:
+
+```
+sudo ./setu log --output log.txt
+```

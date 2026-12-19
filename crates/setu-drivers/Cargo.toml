@@ -1,0 +1,45 @@
+[package]
+name = "setu-drivers"
+version.workspace = true
+edition.workspace = true
+# Setu's own code is GPL-2.0-or-later; Linux-derived USB, Bluetooth and input
+# code retains its GPL/ISC notices, the Intel shared initialization also
+# retains BSD terms, and the Asahi and NXP Bluetooth sources their MIT notices.
+license = "GPL-2.0-or-later AND GPL-2.0-only AND MIT AND BSD-3-Clause AND ISC"
+description = "Setu's PC drivers by device class, with USB, Bluetooth and input"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+native-acpi = ["setu-driver-base/native-acpi", "setu-driver-net/native-acpi"]
+ram-disk = ["setu-driver-base/ram-disk"]
+irq-diagnostics = ["setu-driver-base/irq-diagnostics"]
+nouveau-port = ["setu-driver-gpu/nouveau-port"]
+amdgpu-port = ["setu-driver-gpu/amdgpu-port"]
+xe-port = ["setu-driver-gpu/xe-port"]
+i915-port = ["setu-driver-gpu/i915-port"]
+metal = ["setu-driver-gpu/metal"]
+metal-vulkan = ["setu-driver-gpu/metal-vulkan"]
+metal-linked = ["setu-driver-gpu/metal-linked"]
+# Test builds only: the Metal device's memory cap.
+vram-cap = ["setu-driver-gpu/vram-cap"]
+
+[dependencies]
+setu-driver-audio = { path = "../setu-driver-audio" }
+setu-driver-base = { path = "../setu-driver-base" }
+setu-driver-core = { path = "../setu-driver-core" }
+setu-driver-gpu = { path = "../setu-driver-gpu" }
+setu-driver-net = { path = "../setu-driver-net" }
+setu-driver-storage = { path = "../setu-driver-storage" }
+# SHA-1 and SHA-256 over Bluetooth firmware images.
+setu-crypto = { path = "../setu-crypto" }
+# A MAC address in a warning, masked as the engine masks it.
+setu-contracts = { path = "../setu-contracts", default-features = false }
+
+[dev-dependencies]
+setu-driver-base = { path = "../setu-driver-base", features = ["test-support"] }
+sha2 = { version = "0.10", default-features = false }

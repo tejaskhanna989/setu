@@ -1,0 +1,53 @@
+[package]
+name = "setu-boot-core"
+version.workspace = true
+edition.workspace = true
+license = "GPL-2.0-or-later AND GPL-2.0-only"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Firmware-independent logic of setu.efi: setu.cfg options, ACPI, topology, paging and console decoders"
+
+[features]
+# `_CRS` interrupt routes, decoded by the drivers' ACPI resource types.
+native-acpi = ["setu-drivers/native-acpi"]
+
+[dependencies]
+setu-driver-base = { path = "../setu-driver-base" }
+setu-crypto = { path = "../setu-crypto" }
+setu-drivers = { path = "../setu-drivers" }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+uefi-raw = "0.17"
+
+# The freestanding crates for setu.efi; on the host, as `setu setup` and
+# the tests build them.
+[target.'cfg(target_os = "uefi")'.dependencies]
+setu-compiler = { path = "../setu-compiler", default-features = false }
+setu-contracts = { path = "../setu-contracts", default-features = false }
+setu-formats = { path = "../setu-formats", default-features = false }
+setu-loader = { path = "../setu-loader", default-features = false }
+setu-engine = { path = "../setu-engine", default-features = false }
+setu-soc = { path = "../setu-soc", default-features = false }
+setu-runtime = { path = "../setu-runtime", default-features = false }
+setu-soc-data = { path = "../setu-soc-data", default-features = false }
+
+[target.'cfg(not(target_os = "uefi"))'.dependencies]
+setu-compiler = { path = "../setu-compiler" }
+setu-contracts = { path = "../setu-contracts" }
+setu-formats = { path = "../setu-formats" }
+setu-loader = { path = "../setu-loader" }
+setu-engine = { path = "../setu-engine" }
+setu-soc = { path = "../setu-soc" }
+setu-runtime = { path = "../setu-runtime" }
+setu-soc-data = { path = "../setu-soc-data" }
+
+[dev-dependencies]
+setu-driver-base = { path = "../setu-driver-base", features = ["test-support"] }
+# The AMD port's refusal of a generation, for the GPU step's tests.
+setu-driver-core = { path = "../setu-driver-core" }
+serde_json.workspace = true
+# An independent SHA-256 the tests check digests against.
+sha2 = { version = "0.10", default-features = false }
+
+[lints]
+workspace = true

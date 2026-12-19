@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 2: Get your PC ready · Setu install guide</title>
+<meta name="description" content="Make 60 GB of empty space, save your BitLocker recovery key, and turn off Secure Boot before installing macOS with Setu.">
+<link rel="icon" href="../logo.png" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<link rel="canonical" href="https://tejaskhanna989.github.io/setu/guide/prepare.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Setu">
+<meta property="og:title" content="Step 2: Get your PC ready · Setu install guide">
+<meta property="og:description" content="Make 60 GB of empty space, save your BitLocker recovery key, and turn off Secure Boot before installing macOS with Setu.">
+<meta property="og:url" content="https://tejaskhanna989.github.io/setu/guide/prepare.html">
+<meta property="og:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="theme-color" content="#0B0E2A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body data-page="prepare" data-stage="2">
+<div class="shell">
+<main id="main">
+  <p class="step-of enter">Step 2 of 4</p>
+  <h1 class="enter">Get your PC ready</h1>
+  <p class="lede enter d1">Everything here happens in Windows and your PC's firmware settings. You make empty space, keep your recovery key safe, and switch off one setting. Nothing on your disk is deleted.</p>
+  <p class="tailor enter d1"></p>
+
+  <ol class="tasks enter d2">
+    <li class="task"><span class="n" aria-hidden="true">1</span><div>
+      <h2>Make 60 GB of empty space</h2>
+      <p>Setu installs only into <b>empty (unallocated) space</b>. It never shrinks, moves or deletes your partitions, so you make the space in Windows first. Back up anything important before you start.</p>
+      <ol class="do">
+        <li>Right-click the Start button and choose <b>Disk Management</b>.</li>
+        <li>Right-click your <b>C:</b> drive and choose <b>Shrink Volume…</b></li>
+        <li>Type at least <b>61440</b> (that's 60 GB). <b>102400</b> (100 GB) is better if you have room.</li>
+        <li>Click <b>Shrink</b>. Then <b>leave the new space empty</b>: don't make a volume in it or format it. The installer finds it by itself.</li>
+      </ol>
+      <div class="see">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>What you should see</h3>
+        <figure class="screen win anim" id="disk-anim" aria-label="Disk Management with a 60 GB unallocated area next to C:">
+          <div class="wtitle"><span>Disk Management</span><span>─ ▢ ✕</span></div>
+          <div class="wbody">
+            <div class="dm-row">
+              <div class="dm-disk"><b>Disk 0</b><br>Basic<br>476.92 GB<br>Online</div>
+              <div class="dm-parts">
+                <div class="dm-part" style="flex:.7"><div class="bar"></div><div class="bx">260 MB<br>Healthy (EFI)</div></div>
+                <div class="dm-part c"><div class="bar"></div><div class="bx"><b>(C:)</b><br>415.84 GB NTFS<br>Healthy (Boot, Page File…)</div></div>
+                <div class="dm-part un hl"><div class="bar"></div><div class="bx"><b>60.00 GB</b><br>Unallocated</div></div>
+                <div class="dm-part" style="flex:.8;border-right:0"><div class="bar"></div><div class="bx">820 MB<br>Recovery</div></div>
+              </div>
+            </div>
+            <div class="shrink-dlg" aria-hidden="true"><div class="wtitle"><span>Shrink C:</span><span>✕</span></div>
+              <div class="sd-body"><div class="sd-row"><span>Total size before shrink in MB:</span><b>487596</b></div><div class="sd-row"><span>Enter the amount of space to shrink in MB:</span><b class="sd-field"><span class="sd-typed">61440</span></b></div>
+              <div class="sd-btns"><span class="sd-go">Shrink</span><span>Cancel</span></div></div></div>
+          </div>
+          <div class="anim-bar"><span class="anim-cap" aria-live="polite">60 GB of unallocated space</span><button type="button" class="replay">Play again</button></div>
+        </figure>
+        <p>A block with a <b>black bar</b> labelled <b>Unallocated</b>, 60 GB or more. Where it sits on the disk doesn't matter.</p>
+      </div>
+      <div class="note"><b>Windows won't shrink enough?</b> Run Disk Cleanup → <b>Clean up system files</b> and empty the Recycle Bin. Turn hibernation off for now: in Terminal (Admin), <code>powercfg /h off</code> (turn it back on later with <code>powercfg /h on</code>). Restart and try again. If it still won't shrink enough, try the next tip.</div>
+      <div class="dcheck">
+        <h3>Still not enough? Use a free partition tool</h3>
+        <p>This is what worked for me when Windows wouldn't go further. <b>MiniTool Partition Wizard (Free)</b> or <b>EaseUS Partition Master (Free)</b> can shrink C: past files Windows refuses to move. Right-click C: → <b>Move/Resize</b>, drag its right edge left until there's 60 GB or more after it, then <b>Apply</b>. It may ask to finish during a restart; let it.</p>
+        <figure class="screen tool anim" id="tool-anim" aria-label="A partition tool's Move/Resize window with 60 GB of unallocated space after C:" style="margin-top:16px">
+          <div class="tl-title"><b>Move/Resize Partition</b><span>C: (NTFS)</span></div>
+          <div class="tl-body">
+            <div class="tl-bar"><div class="tl-c"><span>C:</span></div><div class="tl-handle" aria-hidden="true"></div><div class="tl-un"><span>Unallocated</span></div></div>
+            <dl class="tl-fields"><dt>Partition size</dt><dd><span class="tl-big">476.9 GB</span><span class="tl-small">416.9 GB</span></dd><dt>Unallocated space after</dt><dd><span class="tl-big">0 GB</span><span class="tl-small">60.0 GB</span></dd></dl>
+            <div class="tl-btns"><span class="tl-apply">Apply</span><span class="tl-restart">Restart to finish</span></div>
+          </div>
+          <div class="anim-bar"><span class="anim-cap" aria-live="polite">60 GB unallocated after C:. Leave it empty.</span><button type="button" class="replay">Play again</button></div>
+        </figure>
+        <p class="why" style="margin-top:12px"><b>Back up first.</b> Only shrink C: and leave the new space unallocated: don't create a partition in it. Still stuck? Post a screenshot of Disk Management in <a href="https://discord.gg/M66z9fPJy5">#help</a>.</p>
+      </div>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true">2</span><div>
+      <h2>Save your recovery key</h2>
+      <p>The next step changes a firmware setting. After that, Windows can ask for its <b>BitLocker recovery key</b>, and face, fingerprint or PIN sign-in can reset. With the key saved, that's a one-minute detour, not a locked PC.</p>
+      <div class="warn" role="note">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".6" fill="currentColor"/></svg>Do both before you change anything</h3>
+        <ol>
+          <li><b>Know your real Windows password</b>, not only the PIN.</li>
+          <li><b>Save your BitLocker recovery key</b> from <a href="https://aka.ms/myrecoverykey">aka.ms/myrecoverykey</a> (sign in with your Microsoft account). Keep it on your phone or on paper, not only on this PC.</li>
+        </ol>
+      </div>
+      <div class="see">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>What you should see</h3>
+        <ul class="see-list">
+          <li>A list of your PCs with a <b>Key ID</b> and a 48-digit <b>Recovery Key</b>. Find this PC's name and write the key down.</li>
+          <li>An empty list means your account holds no key for this PC: the drive may not be encrypted, or the key was saved somewhere else (a work account, a file or a printout). Find it before you go on.</li>
+        </ul>
+      </div>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true">3</span><div>
+      <h2>Turn off Secure Boot</h2>
+      <p>Setu needs it off. It's one setting in your PC's firmware (often called BIOS or UEFI).</p>
+      <ol class="do">
+        <li>Open the firmware settings: Settings → System → Recovery → <b>Advanced startup: Restart now</b> → Troubleshoot → Advanced options → <b>UEFI Firmware Settings</b> → Restart. (Or tap <kbd class="key" data-fill="fw-key">F2 or Del</kbd> right after power-on.)</li>
+        <li>Look under <b>Boot</b> or <b>Security</b> for <b>Secure Boot</b> and set it to <b>Disabled</b>.<span data-if="asus-desktop"> On ASUS desktops it's called <b>OS Type: Other OS</b>.</span></li>
+        <li>Save and exit, usually with <kbd class="key">F10</kbd>.</li>
+      </ol>
+      <figure class="screen fw anim" id="fw-anim" aria-label="Firmware settings, Security tab, with Secure Boot set to Disabled">
+        <div class="fw-tabs"><span>Main</span><span>Advanced</span><span>Boot</span><span class="on">Security</span><span>Save &amp; Exit</span></div>
+        <div class="fw-body">
+          <div class="fw-list">
+            <div class="fw-hl" aria-hidden="true"></div>
+            <div class="fw-row"><span>Administrator Password</span><span>Not installed</span></div>
+            <div class="fw-row"><span>User Password</span><span>Not installed</span></div>
+            <div class="fw-row sb"><span>Secure Boot</span><span class="fw-val"><i class="v-en">[Enabled]</i><i class="v-dis">[Disabled]</i></span></div>
+            <div class="fw-row"><span>Secure Boot Mode</span><span>[Standard]</span></div>
+            <div class="fw-row"><span>Key Management</span><span>›</span></div>
+            <div class="fw-pop" aria-hidden="true"><b>Secure Boot</b><span class="p-en">Enabled</span><span class="p-dis">Disabled</span></div>
+          </div>
+          <div class="fw-help">Secure Boot only starts systems signed for it. Setu's stick needs it off.<div class="fw-keys"><span>↑↓ Select</span><span>Enter Change</span><span class="k10">F10 Save &amp; Exit</span></div></div>
+        </div>
+        <div class="fw-save" aria-hidden="true"><b>Save &amp; Exit</b><span>Save configuration and exit?</span><span class="fw-yes">Yes</span></div>
+        <div class="anim-bar"><span class="anim-cap" aria-live="polite">Secure Boot: Disabled. Save with F10.</span><button type="button" class="replay">Play again</button></div>
+      </figure>
+      <p class="cap">A generic firmware screen. Yours looks different, and the setting can sit under Boot instead of Security.</p>
+      <div class="see">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>What you should see</h3>
+        <figure class="screen win" aria-label="System Information showing BIOS Mode UEFI and Secure Boot State Off">
+          <div class="wtitle"><span>System Information</span><span>─ ▢ ✕</span></div>
+          <div class="wbody"><dl class="kv">
+            <dt>OS Name</dt><dd>Microsoft Windows 11 Home</dd>
+            <dt>BIOS Mode</dt><dd><span class="hl">UEFI</span></dd>
+            <dt>Secure Boot State</dt><dd><span class="hl">Off</span></dd>
+            <dt>Installed Physical Memory (RAM)</dt><dd>16.0 GB</dd>
+          </dl></div>
+        </figure>
+        <p>Windows starts as usual. To be sure, press <kbd class="key">Win</kbd> <kbd class="key">R</kbd>, type <code>msinfo32</code>: <b>Secure Boot State</b> says <b>Off</b>. If Windows asks for a recovery key, type in the one you saved.</p>
+      </div>
+      <p class="why">Some games' anti-cheat needs Secure Boot on. Switching it back and forth can bring the recovery-key prompt back each time, so keep the key handy.</p>
+    </div></li>
+
+    <li class="task" data-if="laptop-nvidia"><span class="n" aria-hidden="true">4</span><div>
+      <h2>Let the NVIDIA GPU drive the screen</h2>
+      <p>Gaming laptops have two GPUs: a small one inside the processor, and the NVIDIA one. Normally the small one runs the screen. NVIDIA is Setu's best-supported GPU, so switch the laptop to NVIDIA only, if it has that switch (often called a MUX switch).</p>
+      <p style="font-size:18px;color:var(--ink)">On <b data-fill="brand">your laptop</b>: <span data-fill="gpu-mode"></span></p>
+      <table class="keys" aria-label="Where each brand keeps the GPU mode">
+        <thead><tr><th scope="col">Brand</th><th scope="col">Where</th></tr></thead>
+        <tbody>
+          <tr data-gpu-row="asus"><td>ASUS ROG / TUF</td><td>Armoury Crate → GPU Mode → Ultimate (or G-Helper)</td></tr>
+          <tr data-gpu-row="lenovo"><td>Lenovo Legion / LOQ</td><td>Vantage or Legion Space → Hybrid Mode off</td></tr>
+          <tr data-gpu-row="msi"><td>MSI</td><td>MSI Center → GPU switch → Discrete Graphics Mode</td></tr>
+          <tr data-gpu-row="hp"><td>HP OMEN / Victus</td><td>OMEN Gaming Hub → Graphics switcher → Discrete</td></tr>
+          <tr data-gpu-row="dell"><td>Dell / Alienware</td><td>Firmware settings → Hybrid Graphics or Advanced Optimus off</td></tr>
+          <tr data-gpu-row="acer"><td>Acer Predator / Nitro</td><td>PredatorSense / NitroSense → GPU mode → Discrete</td></tr>
+        </tbody>
+      </table>
+      <figure class="screen gpu anim" id="gpu-anim" aria-label="GPU mode set to NVIDIA only">
+        <div class="gm">
+          <div class="gm-diagram" aria-hidden="true">
+            <div class="chip igpu">Built-in GPU</div><div class="chip dgpu">NVIDIA GPU</div>
+            <svg viewBox="0 0 220 120" class="wires"><path class="w-i" d="M40 30 C 110 30, 110 60, 180 60"/><path class="w-d" d="M40 92 C 110 92, 110 60, 180 60"/></svg>
+            <div class="scr"><i></i>Screen</div>
+          </div>
+          <div class="gm-ctl"><b>GPU mode</b>
+            <div class="seg" role="presentation"><span class="thumb"></span><span>Eco</span><span>Hybrid</span><span class="pick">NVIDIA only</span></div>
+            <small class="gm-note">Restart to apply</small>
+          </div>
+        </div>
+        <div class="anim-bar"><span class="anim-cap" aria-live="polite">NVIDIA only: the NVIDIA GPU drives the screen.</span><button type="button" class="replay">Play again</button></div>
+      </figure>
+      <p class="cap">Brands name it differently: Ultimate, Discrete, Hybrid Mode off. It's the same switch.</p>
+      <p class="why">This can change a firmware setting too, so the same rule applies: password known, recovery key saved. Restart after switching. You can switch back any time; Windows works in both modes. No switch? You can still try: results vary. Post your model in <a href="https://discord.gg/M66z9fPJy5">#help</a>.</p>
+      <div class="see">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>What you should see</h3>
+        <p>After the restart, the app shows the new mode. On most laptops the built-in GPU no longer appears in Task Manager → Performance.</p>
+      </div>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true" data-num-last>5</span><div>
+      <h2>Check three things in Windows</h2>
+      <p>Most PCs already pass. This only takes a look, no changes.</p>
+      <ul class="see-list" style="margin-top:16px">
+        <li><span><b>Firmware: UEFI.</b> In <code>msinfo32</code>, <b>BIOS Mode</b> says <b>UEFI</b> (shown above). "Legacy" won't start the stick.</span></li>
+        <li><span><b>Disk mode: NVMe or AHCI.</b> In Device Manager → Storage controllers you want <b>NVM Express</b> or <b>AHCI</b>.</span></li>
+        <li><span><b>Processor: about 15 years old or newer.</b> Intel Core i (first generation) or AMD FX and anything after.</span></li>
+      </ul>
+      <div class="warn" role="note">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".6" fill="currentColor"/></svg>See Intel RST, VMD or RAID?</h3>
+        <p>Ask in <a href="https://discord.gg/M66z9fPJy5">#help</a> before you change anything. Switching the disk mode the wrong way can stop Windows from starting.</p>
+      </div>
+    </div></li>
+  </ol>
+
+  <a class="next" href="stick.html"><small>Next, step 3 of 4</small><b>Make the stick</b><span>Download Setu and let it prepare a USB stick for your PC.</span><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+  <a class="back" href="check.html">Back to step 1: Check</a>
+</main>
+</div>
+<script src="pages.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

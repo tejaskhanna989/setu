@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Update Setu · Setu install guide</title>
+<meta name="description" content="Update Setu to a new version. Your macOS and files stay.">
+<link rel="icon" href="../logo.png" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<link rel="canonical" href="https://tejaskhanna989.github.io/setu/guide/update.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Setu">
+<meta property="og:title" content="Update Setu · Setu install guide">
+<meta property="og:description" content="Update Setu to a new version. Your macOS and files stay.">
+<meta property="og:url" content="https://tejaskhanna989.github.io/setu/guide/update.html">
+<meta property="og:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="theme-color" content="#0B0E2A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body data-page="update">
+<div class="shell">
+<main id="main">
+  <h1 class="enter">Update Setu</h1>
+  <p class="lede enter d1">A new version only changes the stick. Your installed macOS and all your files stay as they are, and so do options you added to <code>choices.cfg</code> by hand.</p>
+  <div class="switch enter d1" role="group" aria-label="Your computer's system"><button type="button" data-os="windows" aria-pressed="true">Windows</button><button type="button" data-os="linux" aria-pressed="false">Linux</button></div>
+
+  <ol class="tasks enter d2">
+    <li class="task"><span class="n" aria-hidden="true">1</span><div>
+      <h2>Download the new version</h2>
+      <p>From the <a href="https://github.com/tejaskhanna989/setu/releases/latest">latest release</a>, and unpack it to a new folder.</p>
+    </div></li>
+    <li class="task"><span class="n" aria-hidden="true">2</span><div>
+      <h2>Plug in your Setu stick and run this</h2>
+      <p data-os-only="windows">In <b>Terminal (Admin)</b>, in the new folder:</p>
+      <p data-os-only="linux">In a terminal, in the new folder:</p>
+      <div class="cmd" data-os-only="windows"><code>.\setu.exe update</code><button type="button">Copy</button></div>
+      <div class="cmd linux" data-os-only="linux"><code>sudo ./setu update</code><button type="button">Copy</button></div>
+      <div class="see">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>What you should see</h3>
+        <p>It ends with <b>Done.</b> If it stops halfway, run <code>setu repair</code> with the stick plugged in: it finishes the job.</p>
+      </div>
+    </div></li>
+    <li class="task"><span class="n" aria-hidden="true">3</span><div>
+      <h2>Start from the stick and choose macOS</h2>
+      <p>The first start after an update takes longer while macOS prepares its graphics again. That's normal.</p>
+    </div></li>
+  </ol>
+
+  <div class="warn" role="note" style="margin-top:8px">
+    <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".6" fill="currentColor"/></svg>Stay on macOS 27.2 for now</h3>
+    <p>This is about macOS itself, not Setu. Updating macOS to 27.3 isn't supported yet, from inside macOS or from the stick. If macOS offers it, don't install it. The release notes will say when it's safe.</p>
+  </div>
+
+  <section class="panel" aria-labelledby="setu-h">
+    <h3 id="setu-h">Coming from Setu?</h3>
+    <p>Same steps. Run <code>setu update</code> on your Setu stick and your installed macOS stays. No reinstall.</p>
+  </section>
+  <section class="panel" aria-labelledby="test-h">
+    <h3 id="test-h">Test builds</h3>
+    <p>Builds from #test-builds on <a href="https://discord.gg/M66z9fPJy5">Discord</a> update the same way. They're for testing: expect rough edges, and send a log either way.</p>
+  </section>
+</main>
+</div>
+<script src="pages.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

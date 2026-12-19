@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Something went wrong? · Setu install guide</title>
+<meta name="description" content="Find what's on your screen: where Setu stopped, what it means, what to try, and how to send a log.">
+<link rel="icon" href="../logo.png" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<link rel="canonical" href="https://tejaskhanna989.github.io/setu/guide/help.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Setu">
+<meta property="og:title" content="Something went wrong? · Setu install guide">
+<meta property="og:description" content="Find what's on your screen: where Setu stopped, what it means, what to try, and how to send a log.">
+<meta property="og:url" content="https://tejaskhanna989.github.io/setu/guide/help.html">
+<meta property="og:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="theme-color" content="#0B0E2A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body data-page="help">
+<div class="shell">
+<main id="main">
+  <h1 class="enter">Something went wrong?</h1>
+  <p class="lede enter d1">Start from what's on your screen. Most problems have a name on Setu's boot screen, and the log says the rest. If nothing here fits, <a href="#log">send a log</a>: it's the most useful thing you can send.</p>
+
+  <h2 class="group-h enter d2" id="stopped">It stopped on the boot screen</h2>
+  <p class="enter d2">Setu lists each step as it starts the PC. Click the line it stopped on.</p>
+  <figure class="screen enter d2" style="margin-top:22px">
+    <div class="boot">
+      <img class="logo" src="logo.png" alt="">
+      <ol class="steps" id="boot-steps" aria-label="The steps on Setu's boot screen">
+        <li><button type="button" data-for="st-log" aria-expanded="false"><span class="g" aria-hidden="true">✓</span>Opening the boot log on the USB<span class="t"></span></button></li>
+        <li><button type="button" data-for="st-settings" aria-expanded="false"><span class="g" aria-hidden="true">✓</span>Reading Setu's settings<span class="t"></span></button></li>
+        <li><button type="button" data-for="st-memory" aria-expanded="false"><span class="g" aria-hidden="true">✓</span>Setting up Setu's memory<span class="t"></span></button></li>
+        <li><button type="button" data-for="st-cpus" aria-expanded="false"><span class="g" aria-hidden="true">✓</span>Taking control of the other processors<span class="t"></span></button></li>
+        <li><button type="button" data-for="st-engine" aria-expanded="false"><span class="g" aria-hidden="true">✓</span>Starting Setu's engine<span class="t"></span></button></li>
+        <li><button type="button" data-for="st-devices" aria-expanded="false"><span class="g" aria-hidden="true">✓</span>Taking over the PC's devices from the firmware<span class="t"></span></button></li>
+        <li><button type="button" data-for="st-disks" aria-expanded="false"><span class="g" aria-hidden="true">✓</span>Starting the PC's disks and USB devices<span class="t"></span></button></li>
+        <li><button type="button" data-for="st-gpu" aria-expanded="false"><span class="g" aria-hidden="true">✓</span>Starting the GPU<span class="t"></span></button></li>
+        <li><button type="button" data-for="st-macos" aria-expanded="false"><span class="g" aria-hidden="true">✓</span>Starting macOS<span class="t"></span></button></li>
+      </ol>
+    </div>
+  </figure>
+  <p class="cap">Work in progress.</p>
+  <section class="selected-step" id="step-detail" aria-live="polite" hidden></section>
+
+  <template id="st-log">
+    <h3>Opening the boot log on the USB</h3>
+    <p class="lead">Setu has just started from the stick and is opening the file it writes its log to. It's the very first step.</p>
+    <div class="fix open"><div class="inner" style="padding:0">
+      <h4>Try</h4>
+      <ul><li>Run <code>setu repair</code> with the stick in any computer, then try again.</li><li>Use another USB port. On a desktop, one on the back.</li><li>Try another stick.</li></ul>
+      <h4>Send</h4><p>A phone photo of the screen. If it never got past this step, there may be no log to send.</p>
+    </div></div>
+  </template>
+  <template id="st-settings">
+    <h3>Reading Setu's settings</h3>
+    <p class="lead">Setu reads its settings file from the stick, including any options you added by hand.</p>
+    <div class="fix open"><div class="inner" style="padding:0">
+      <h4>Try</h4>
+      <ul><li>If you added an option to <code>choices.cfg</code>, take it out again.</li><li>Run <code>setu repair</code> with the stick plugged in.</li></ul>
+      <h4>Send</h4><p><a href="#log">A log</a> and a photo of the screen.</p>
+    </div></div>
+  </template>
+  <template id="st-memory">
+    <h3>Setting up Setu's memory</h3>
+    <p class="lead">Setu divides your PC's memory between itself, the graphics and macOS.</p>
+    <div class="fix open"><div class="inner" style="padding:0">
+      <h4>Fixed in 0.6.6</h4><p><span class="fixed-in">0.6.6</span> PCs that were refused for being slightly short of memory (around 6 GB free) now boot. Update to 0.6.6 first.</p>
+      <h4>Try</h4><ul><li>Setu needs 8 GB or more. Built-in graphics borrow part of it, so 12 GB or more is smoother there.</li></ul>
+      <h4>Send</h4><p><a href="#log">A log</a>.</p>
+    </div></div>
+  </template>
+  <template id="st-cpus">
+    <h3>Taking control of the other processors</h3>
+    <p class="lead">Setu starts the rest of your processor's cores, which it uses to run macOS.</p>
+    <div class="fix open"><div class="inner" style="padding:0">
+      <h4>Fixed in 0.6.6</h4><p><span class="fixed-in">0.6.6</span> A freeze right after this step on Skylake laptops (like the Dell Latitude E5470) should be fixed. Update to 0.6.6 first.</p>
+      <h4>Send</h4><p><a href="#log">A log</a> and a photo of the screen, with your PC model.</p>
+    </div></div>
+  </template>
+  <template id="st-engine">
+    <h3>Starting Setu's engine</h3>
+    <p class="lead">The part that translates macOS as it runs starts here. Since 0.6.6 the screen names each part as it starts.</p>
+    <div class="fix open"><div class="inner" style="padding:0">
+      <h4>Send</h4><p>A photo of the screen: the part named last tells where it stopped. Add <a href="#log">a log</a>.</p>
+    </div></div>
+  </template>
+  <template id="st-devices">
+    <h3>Taking over the PC's devices from the firmware</h3>
+    <p class="lead">Setu takes the PC's devices over from its firmware, so it can drive them itself.</p>
+    <div class="fix open"><div class="inner" style="padding:0">
+      <h4>Fixed in 0.6.6</h4><p><span class="fixed-in">0.6.6, confirmed</span> The hang here on the ThinkPad P14s Gen 1 is fixed. Update to 0.6.6 first.</p>
+      <h4>Send</h4><p><a href="#log">A log</a> and your PC model.</p>
+    </div></div>
+  </template>
+  <template id="st-disks">
+    <h3>Starting the PC's disks and USB devices</h3>
+    <p class="lead">Setu starts your SSD or hard disk, and your USB ports.</p>
+    <div class="fix open"><div class="inner" style="padding:0">
+      <h4>Try</h4>
+      <ul><li>Unplug everything but the stick, the keyboard and the mouse, especially hubs and docks.</li><li>Check the disk mode: Device Manager → Storage controllers should say NVM Express or AHCI. If it says Intel RST, VMD or RAID, ask in #help before changing it.</li><li>Built-in eMMC disks (in some small laptops) can't be installed to yet.</li></ul>
+      <h4>Send</h4><p><a href="#log">A log</a>.</p>
+    </div></div>
+  </template>
+  <template id="st-gpu">
+    <h3>Starting the GPU</h3>
+    <p class="lead">Setu starts your graphics. This is where unsupported graphics stop, so check the list first.</p>
+    <div class="fix open"><div class="inner" style="padding:0">
+      <h4>Try</h4>
+      <ul><li>Make sure your graphics are on the <a href="reference.html#hardware">supported list</a>. Radeon RX 400/500 and NVIDIA older than GTX 16 can't run macOS.</li><li>Gaming laptop: switch it to <a href="prepare.html">NVIDIA only</a>.</li><li>Desktop: plug the monitor into the graphics card, not the motherboard.</li></ul>
+      <h4>Fixed in 0.6.6</h4>
+      <p><span class="fixed-in">0.6.6, confirmed</span> Desktops with a dead HDMI or DVI port (seen on an ASRock Z370 Pro4) no longer hang here.</p>
+      <p><span class="fixed-in">0.6.6</span> Laptops with a Ryzen 3000 and an NVIDIA GPU (like the ASUS FX505DT) should no longer go black here.</p>
+      <h4>Known</h4><p><span class="known">Not yet</span> Lunar Lake and Panther Lake (Core Ultra 200V and newer): the GPU can start, but the desktop stays black.</p>
+      <h4>Send</h4><p><a href="#log">A log</a> and a photo of the screen.</p>
+    </div></div>
+  </template>
+  <template id="st-macos">
+    <h3>Starting macOS</h3>
+    <p class="lead">Setu has handed over to macOS. On an install it says "Starting the macOS installer" instead.</p>
+    <div class="fix open"><div class="inner" style="padding:0">
+      <h4>Try</h4>
+      <ul><li>Give the first start time. It's the slowest, and it can freeze for a few seconds at a time while macOS prepares itself. The first start after an update is slow too.</li><li>If the screen doesn't change at all for a long time, restart and send a log.</li></ul>
+      <h4>Send</h4><p><a href="#log">A log</a>: it holds what macOS printed too.</p>
+    </div></div>
+  </template>
+
+  <h2 class="group-h" id="other">Something else on screen</h2>
+  <ul class="symptoms">
+    <li class="fix" id="fix-windows"><button type="button" aria-expanded="false"><span><b>The PC starts Windows, not the stick</b><small>Or the stick isn't in the boot menu</small></span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="body"><div><div class="inner">
+        <h4>Try</h4>
+        <ul><li>Secure Boot must be off. In Windows, <code>msinfo32</code> shows <b>Secure Boot State: Off</b>. <a href="prepare.html">How to turn it off</a>.</li><li>Use the boot menu key right after power-on, and pick the entry starting with <b>UEFI:</b>. <a href="install.html">Keys by brand</a>.</li><li>From Windows: Settings → System → Recovery → Advanced startup → <b>Use a device</b>.</li><li>Try another USB port.</li></ul>
+      </div></div></div></li>
+
+    <li class="fix" id="fix-install"><button type="button" aria-expanded="false"><span><b>The install stops or seems stuck</b><small>DNS errors, download timeouts, no progress</small></span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="body"><div><div class="inner">
+        <p>An install takes about an hour over the internet. Wait before you call it stuck.</p>
+        <h4>Try</h4>
+        <ul><li>DNS error or download timeout: plug the stick into a computer and run <code>setu settings --dns 1.1.1.1,9.9.9.9</code>, then start again.</li><li>Plug the PC into your router directly.</li><li>Use the Offline installer: make the stick again on a 32 GB stick, and the install needs no internet.</li></ul>
+        <h4>Known</h4><p><span class="known">Not yet</span> On Lunar Lake and Panther Lake, the install screen can freeze while macOS keeps installing behind it.</p>
+      </div></div></div></li>
+
+    <li class="fix" id="fix-black"><button type="button" aria-expanded="false"><span><b>Black screen, with only the pointer</b><small>After the boot screen</small></span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="body"><div><div class="inner">
+        <h4>Fixed in 0.6.6</h4>
+        <p><span class="fixed-in">0.6.6</span> A first start that went black when two long graphics jobs ran at once. It could happen on any PC.</p>
+        <p><span class="fixed-in">0.6.6</span> Built-in graphics that ran out of memory early, which also blacked out Setup.</p>
+        <h4>Known</h4>
+        <p><span class="known">Not yet</span> Radeon RX 6500 XT: it draws far too slowly, so the screen can stay black with a moving pointer.</p>
+        <p><span class="known">Not yet</span> Lunar Lake: the desktop can stay black with only the pointer.</p>
+        <h4>Send</h4><p><a href="#log">A log</a> from that boot.</p>
+      </div></div></div></li>
+
+    <li class="fix" id="fix-login"><button type="button" aria-expanded="false"><span><b>The desktop crashes back to the login window</b></span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="body"><div><div class="inner">
+        <h4>Fixed in 0.6.6</h4>
+        <p><span class="fixed-in">0.6.6</span> On built-in Intel and AMD graphics, Setu counted macOS's own memory as graphics memory and said "full" too early. That crash should be gone.</p>
+        <h4>Known</h4>
+        <p><span class="known">Working on it</span> On some laptops the firmware holds the PC up for half a second, the GPU can be lost, and the desktop crashes to login.</p>
+        <p><span class="known">Not yet</span> Core Ultra 5 125H: the GPU can stop after a few minutes.</p>
+        <h4>Send</h4><p><a href="#log">A log</a> from the boot that crashed. It's the only way to tell these apart.</p>
+      </div></div></div></li>
+
+    <li class="fix" id="fix-wifi"><button type="button" aria-expanded="false"><span><b>No Wi-Fi networks in macOS</b><small>Or it won't join</small></span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="body"><div><div class="inner">
+        <h4>Try</h4>
+        <ul><li>Work in progress.</li></ul>
+        <h4>Fixed in 0.6.6</h4>
+        <p><span class="fixed-in">0.6.6</span> With an Ethernet cable plugged in, the Wi-Fi menu stayed empty. It now lists networks.</p>
+        <p><span class="fixed-in">0.6.6</span> Intel AX210 found no networks. It should now.</p>
+        <h4>Known</h4><p><span class="known">Not yet</span> MT7925: on some routers, joining gets no address. Turning Wi-Fi off in macOS doesn't switch the card off.</p>
+        <h4>Send</h4><p><a href="#log">A log</a>. If Wi-Fi causes trouble beyond that, you can turn it off with <a href="reference.html#options"><code>--no-wifi-native</code></a>.</p>
+      </div></div></div></li>
+
+    <li class="fix" id="fix-pointer"><button type="button" aria-expanded="false"><span><b>The pointer is in the wrong place</b></span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="body"><div><div class="inner">
+        <h4>Try</h4><p>Add <code>--host-cursor off</code> to the macOS line in <code>choices.cfg</code>. <a href="reference.html#options">How</a>.</p>
+      </div></div></div></li>
+
+    <li class="fix" id="fix-feature"><button type="button" aria-expanded="false"><span><b>Sound, Bluetooth, battery or an iPhone causes trouble</b></span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="body"><div><div class="inner">
+        <p>Each of these can be turned off on its own with one option, so the rest keeps working. See <a href="reference.html#options">boot options</a>. Then send a log from the boot that broke, so it can be fixed for real.</p>
+      </div></div></div></li>
+
+    <li class="fix" id="fix-create"><button type="button" aria-expanded="false"><span><b>Making the stick stopped</b></span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="body"><div><div class="inner">
+        <h4>Try</h4><ul><li>Run <code>setu repair</code> with the stick plugged in. It finishes an interrupted create.</li><li><code>setu status</code> shows what's on the stick.</li><li>Windows says "not recognized"? Run it in the Setu folder, with <code>.\</code> in front, in Terminal (Admin).</li></ul>
+      </div></div></div></li>
+
+    <li class="fix" id="fix-update"><button type="button" aria-expanded="false"><span><b>macOS offers an update to 27.3</b></span><span class="pm" aria-hidden="true">+</span></button>
+      <div class="body"><div><div class="inner">
+        <p>Don't install it yet. Updating macOS isn't supported yet, from inside macOS or from the stick. Stay on 27.2; the release notes will say when it's safe.</p>
+      </div></div></div></li>
+  </ul>
+
+  <section class="panel" id="log" aria-labelledby="log-h" style="margin-top:64px">
+    <h3 id="log-h">Send a log</h3>
+    <p>The log tells us exactly what happened. Plug the Setu stick into any computer: it doesn't have to be the PC with the problem.</p>
+    <div class="switch" role="group" aria-label="Your computer's system" style="margin-top:18px"><button type="button" data-os="windows" aria-pressed="true">Windows</button><button type="button" data-os="linux" aria-pressed="false">Linux</button></div>
+    <ol class="do" style="margin-top:16px;padding-left:22px;color:var(--ink-2);display:grid;gap:8px">
+      <li data-os-only="windows">Open <b>Terminal (Admin)</b> in the Setu folder and run:<div class="cmd"><code>.\setu.exe log</code><button type="button">Copy</button></div></li>
+      <li data-os-only="linux">In the Setu folder, run:<div class="cmd linux"><code>sudo ./setu log</code><button type="button">Copy</button></div></li>
+      <li>It saves <b>log.txt</b> in that folder.</li>
+      <li>Open a post in <a href="https://discord.gg/M66z9fPJy5">#help on Discord</a> and attach <b>log.txt</b>, with your PC model (or processor and graphics card), what you did, and a phone photo of the screen.</li>
+    </ol>
+  </section>
+</main>
+</div>
+<script src="pages.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 4: Install macOS · Setu install guide</title>
+<meta name="description" content="Start your PC from the Setu stick, choose Install macOS, and set up macOS.">
+<link rel="icon" href="../logo.png" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<link rel="canonical" href="https://tejaskhanna989.github.io/setu/guide/install.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Setu">
+<meta property="og:title" content="Step 4: Install macOS · Setu install guide">
+<meta property="og:description" content="Start your PC from the Setu stick, choose Install macOS, and set up macOS.">
+<meta property="og:url" content="https://tejaskhanna989.github.io/setu/guide/install.html">
+<meta property="og:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="theme-color" content="#0B0E2A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body data-page="install" data-stage="4">
+<div class="shell">
+<main id="main">
+  <p class="step-of enter">Step 4 of 4</p>
+  <h1 class="enter">Install macOS</h1>
+  <p class="lede enter d1">Start your PC from the stick, choose Install macOS, and wait about an hour. The installer uses only the empty space you made and never touches your other partitions.</p>
+  <p class="tailor enter d1"></p>
+
+  <figure class="screen film" id="bootfilm" data-scene="menu" aria-label="A simplified film of the install: the PC's boot menu, Setu's menu, Setu starting, the install, and macOS setup">
+    <div class="stage" aria-hidden="true">
+      <div class="scene s-fw"><div class="fwm"><b>Please select boot device:</b><ul><li class="on">Windows Boot Manager (Samsung SSD 980 1TB)</li><li>UEFI: PHILIPS 62.9GB, Partition 1</li><li>Enter Setup</li></ul><small>↑ ↓ to move, Enter to select</small></div></div>
+      <div class="scene s-menu"><div class="bootmenu" id="bootmenu">
+        <img class="logo" src="logo.png" alt="">
+        <div class="tiles"><div class="tile on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 8v5M9.5 10.5L12 13l2.5-2.5"/></svg>Install macOS</div></div>
+        <div class="sheet"><b>Wi-Fi</b><ul><li class="on">Choose a network</li><li>Home-WiFi</li><li>Home-WiFi-5G</li><li>Other network…</li></ul></div>
+        <div class="mkeys"><span><kbd data-k="arrows">← →</kbd>choose</span><span><kbd data-k="enter">Enter</kbd>start</span><span><kbd data-k="w">W</kbd>Wi-Fi</span></div>
+      </div></div>
+      <div class="scene s-boot"><div class="bscreen"><img class="logo" src="logo.png" alt=""><ol class="bsteps">
+        <li>Opening the boot log on the USB</li><li>Reading Setu's settings</li><li>Setting up Setu's memory</li><li>Taking control of the other processors</li><li>Starting Setu's engine</li><li>Starting the PC's disks and USB devices</li><li>Starting the GPU</li><li>Starting the macOS installer</li></ol></div></div>
+      <div class="scene s-inst"><div class="inst"><b>Installing macOS</b><div class="ibar"><i></i></div><span class="ipct">0%</span><small>About an hour. Keep the charger in.</small></div></div>
+      <div class="scene s-setup"><div class="sa"><div class="sa-glow"></div><div class="sa-win"><b>Select Your Country or Region</b><ul><li>India</li><li class="on">United Kingdom</li><li>United States</li><li>Germany</li></ul><span class="sa-btn">Continue</span></div></div></div>
+    </div>
+    <ol class="film-dots" aria-hidden="true"><li data-for="fw">PC's boot menu</li><li data-for="menu">Setu's menu</li><li data-for="boot">Starting</li><li data-for="inst">Installing</li><li data-for="setup">macOS setup</li></ol>
+    <div class="film-bar">
+      <div class="switch mini" role="group" aria-label="Your stick"><button type="button" data-stick="offline" aria-pressed="true">Offline stick, 32 GB+</button><button type="button" data-stick="online" aria-pressed="false">Online stick</button></div>
+      <span class="film-cap" aria-live="polite">Setu's menu: Install macOS, already chosen.</span>
+      <button type="button" class="replay">Play again</button>
+    </div>
+  </figure>
+  <p class="cap">A simplified film of the whole thing, sped up. The install itself takes about an hour.</p>
+
+  <ol class="tasks enter d2">
+    <li class="task"><span class="n" aria-hidden="true">1</span><div>
+      <h2>Start your PC from the stick</h2>
+      <p>Plug the stick in, restart, and tap the boot menu key right after power-on.</p>
+      <div class="bigkey"><kbd data-fill="boot-key">F12</kbd><p><b>On <span data-fill="brand">your PC</span>, tap this key</b>Then pick the entry with your stick's name, or one starting with <b>UEFI:</b>. <span data-fill="boot-note" hidden></span></p></div>
+      <table class="keys" aria-label="Boot menu keys by brand">
+        <thead><tr><th scope="col">Brand</th><th scope="col">Key</th></tr></thead>
+        <tbody>
+          <tr data-boot-row="asus:laptop"><td>ASUS laptops</td><td><kbd class="key">Esc</kbd></td></tr>
+          <tr data-boot-row="asus:desktop"><td>ASUS desktops</td><td><kbd class="key">F8</kbd></td></tr>
+          <tr data-boot-row="lenovo"><td>Lenovo</td><td><kbd class="key">F12</kbd> or <kbd class="key">Fn</kbd>+<kbd class="key">F12</kbd>; IdeaPads: the tiny Novo button</td></tr>
+          <tr data-boot-row="hp"><td>HP</td><td><kbd class="key">F9</kbd>, or <kbd class="key">Esc</kbd> then <kbd class="key">F9</kbd></td></tr>
+          <tr data-boot-row="dell"><td>Dell and Alienware</td><td><kbd class="key">F12</kbd></td></tr>
+          <tr data-boot-row="msi"><td>MSI</td><td><kbd class="key">F11</kbd></td></tr>
+          <tr data-boot-row="asrock"><td>ASRock</td><td><kbd class="key">F11</kbd></td></tr>
+          <tr data-boot-row="acer"><td>Acer</td><td><kbd class="key">F12</kbd></td></tr>
+          <tr data-boot-row="gigabyte"><td>Gigabyte</td><td><kbd class="key">F12</kbd></td></tr>
+        </tbody>
+      </table>
+      <p class="why"><b>Key does nothing?</b> Use Windows instead: with the stick plugged in, Settings → System → Recovery → <b>Advanced startup: Restart now</b> → <b>Use a device</b> → your USB stick. It works on every PC.</p>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true">2</span><div>
+      <h2>Choose Install macOS</h2>
+      <p>Setu's menu appears with <b>Install macOS</b> already chosen. With an Offline stick, just press <kbd class="key">Enter</kbd>: there's no network to set up.</p>
+      <p class="why"><b>Online stick (8 to 16 GB) on Wi-Fi?</b> Press <kbd class="key">W</kbd> first, pick your network and type its password, then <kbd class="key">Enter</kbd>. With an Ethernet cable or a phone over USB, nothing to do. Switch the film above to <b>Online stick</b> to see it.</p>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true">4</span><div>
+      <h2>Pick the empty space</h2>
+      <p>The installer shows your disks. Pick the one with your free space, then the <b>Free space</b> itself, then how much of it macOS gets (arrow keys, then <kbd class="key">Enter</kbd>).</p>
+      <p class="why">It only offers free space. This version never deletes or shrinks a partition.</p>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true">4</span><div>
+      <h2>Confirm, and the install starts</h2>
+      <p>The last screen sums up what will happen. The focus starts on <b>Back</b>. Press <kbd class="key">→</kbd> for <b>Install</b>, then <kbd class="key">Enter</kbd>.</p>
+      <div class="see">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>What you should see</h3>
+        <figure class="screen" aria-label="A recreation of the installer's last screen">
+          <div class="confirm">
+            <h4>Install macOS?</h4>
+            <dl class="kv">
+              <dt>Disk</dt><dd>Samsung SSD 980 1TB</dd>
+              <dt>Where</dt><dd>Free space, 60.0 GB</dd>
+              <dt>Creates</dt><dd>New 60.0 GB partition, "Setu macOS"</dd>
+              <dt>Other partitions</dt><dd>Left as they are</dd>
+            </dl>
+            <div class="btns"><span>Install check (dry run)</span><span class="focus">Back</span><span class="go">Install</span></div>
+          </div>
+        </figure>
+        <p class="cap">A simplified recreation of the installer's last screen.</p>
+      </div>
+      <p class="note"><b>Want to be extra sure first?</b> Press <kbd class="key">←</kbd> for <b>Install check (dry run)</b>. It reads your disk and checks the whole plan, and writes nothing at all. Then come back and choose Install.</p>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true">5</span><div>
+      <h2>Wait about an hour</h2>
+      <p>Less with an Offline stick. Setu's screen shows how far it is.</p>
+      <div class="warn" role="note">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".6" fill="currentColor"/></svg>Until it finishes</h3>
+        <p>Keep the charger in and don't power off. On an online install, keep the network up too.</p>
+      </div>
+      <p class="why">Online install stops with a DNS error or a download timeout? Plug the stick into a computer and run <code>setu settings --dns 1.1.1.1,9.9.9.9</code>, or plug the PC into your router directly. <a href="help.html#fix-install">More in Help</a>.</p>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true">6</span><div>
+      <h2>Set up macOS</h2>
+      <p>When the install is done, macOS starts and asks its usual setup questions: language, country, your account. Answer them as on any Mac.</p>
+      <div class="see">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>What you should see</h3>
+        <ul class="see-list">
+          <li><span>The first start is the slowest. It can <b>freeze for a few seconds at a time</b> while macOS prepares itself. That's normal, and it gets better after.</span></li>
+          <li><span>Then the macOS desktop. Everything is translated as it runs, so it's slower than a real Mac.</span></li>
+        </ul>
+      </div>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true">7</span><div>
+      <h2>Turn on Reduce Transparency</h2>
+      <p>System Settings → Accessibility → Display: turn on <b>Reduce Transparency</b> and <b>Reduce Motion</b>. macOS draws less, so it feels quicker.</p>
+    </div></li>
+
+    <li class="task"><span class="n" aria-hidden="true">8</span><div>
+      <h2>Join Wi-Fi from macOS</h2>
+      <p>This is where Wi-Fi gets set up on an Offline install. Click the Wi-Fi icon at the top right and pick your network, as on a Mac. Sound and Bluetooth mice, keyboards and headphones work too. Microphones don't yet.</p>
+    </div></li>
+  </ol>
+
+  <section class="celebrate" id="celebrate" aria-labelledby="done-h">
+    <div class="burst" aria-hidden="true"></div>
+    <h2 id="done-h">macOS is installed.</h2>
+    <p>On your own PC, from a stick you made. The pillar's complete.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="later-h">
+    <h3 id="later-h">Every time you want macOS</h3>
+    <p>Start from the stick the same way, with <kbd class="key" data-fill="boot-key">F12</kbd>, and choose <b>macOS</b>. Keep the stick plugged in: the boot files live on it. To go back to Windows, restart without choosing the stick.</p>
+    <p style="margin-top:10px"><b>Stay on macOS 27.2 for now.</b> If macOS offers 27.3, don't install it: updating macOS isn't supported yet.</p>
+  </section>
+
+  <a class="next" href="update.html"><small>You're done</small><b>Keep it up to date</b><span>New Setu versions keep your macOS and files. Here's how to update when one comes out.</span><i class="go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+  <p class="stuck">Stuck somewhere on the way? <a href="help.html">Find what's on your screen</a>, or send a log in <a href="https://discord.gg/M66z9fPJy5">#help</a>.</p>
+</main>
+</div>
+<script src="pages.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

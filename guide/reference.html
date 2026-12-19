@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hardware, boot options and FAQ · Setu install guide</title>
+<meta name="description" content="Everything Setu 0.6.6 supports, the options that turn a feature off, known issues, and answers to common questions.">
+<link rel="icon" href="../logo.png" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../logo.png">
+<link rel="canonical" href="https://tejaskhanna989.github.io/setu/guide/reference.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Setu">
+<meta property="og:title" content="Hardware, boot options and FAQ · Setu install guide">
+<meta property="og:description" content="Everything Setu 0.6.6 supports, the options that turn a feature off, known issues, and answers to common questions.">
+<meta property="og:url" content="https://tejaskhanna989.github.io/setu/guide/reference.html">
+<meta property="og:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tejaskhanna989.github.io/setu/social.png">
+<meta name="theme-color" content="#0B0E2A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body data-page="reference">
+<div class="shell">
+<main id="main" class="ref">
+  <h1 class="enter">Hardware, options and FAQ</h1>
+  <p class="lede enter d1">The full picture for Setu 0.6.6. For a quick answer about your own PC, <a href="check.html">the check</a> is faster.</p>
+  <nav class="ref-nav enter d1" aria-label="On this page"><a href="#hardware">Graphics</a><a href="#wifi">Wi-Fi and internet</a><a href="#rest">Processor, memory, disk</a><a href="#options">Boot options</a><a href="#known">Known issues</a><a href="#faq">FAQ</a></nav>
+
+  <h2 id="hardware">Graphics</h2>
+  <p>Graphics decide the most. One download covers all of them.</p>
+  <table class="hw">
+    <thead><tr><th scope="col">Graphics</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+      <tr><td>NVIDIA GeForce GTX 16, RTX 20, 30, 40, 50</td><td><span class="st w">Works</span></td><td>Best supported. Laptops with a MUX switch: use NVIDIA-only mode.</td></tr>
+      <tr><td>AMD Radeon RX 6000 and RX 7000</td><td><span class="st x">Experimental</span></td><td>Reach the desktop; some apps may draw wrong. RX 6500 XT can stay black.</td></tr>
+      <tr><td>Intel Iris Xe and UHD (built in)</td><td><span class="st x">Experimental</span></td><td>12 GB of memory or more recommended; 8 GB is new in 0.6.6.</td></tr>
+      <tr><td>AMD Radeon RX 9000</td><td><span class="st t">In testing</span></td><td>Early builds on Discord.</td></tr>
+      <tr><td>Intel Core Ultra 200V (Lunar Lake), Panther Lake, Arrow Lake</td><td><span class="st n">Not yet</span></td><td>No usable desktop yet.</td></tr>
+      <tr><td>AMD Radeon RX 400 and RX 500</td><td><span class="st n">Won't work</span></td><td>Missing a graphics feature macOS needs.</td></tr>
+      <tr><td>NVIDIA older than GTX 16</td><td><span class="st n">Won't work</span></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="wifi">Wi-Fi and internet</h2>
+  <p>Wi-Fi works from macOS's own Wi-Fi menu, with nothing to set up. To install over Wi-Fi, press W in Setu's menu first.</p>
+  <table class="hw">
+    <thead><tr><th scope="col">Connection</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Realtek RTL8852CE, Intel AX201, Intel AX211, MediaTek MT7922 (AMD RZ616)</td><td><span class="st w">Works</span></td><td></td></tr>
+      <tr><td>Intel AX200, AX210, BE200, BE201</td><td><span class="st x">Experimental</span></td><td></td></tr>
+      <tr><td>MediaTek MT7902, MT7920, MT7921, MT7925</td><td><span class="st x">Experimental</span></td><td>MT7925: some routers give no address.</td></tr>
+      <tr><td>Realtek RTL8822CE, RTL8821CE, RTL8852BE</td><td><span class="st x">Experimental</span></td><td></td></tr>
+      <tr><td>Broadcom BCM4350 (Dell DW1820A)</td><td><span class="st x">Experimental</span></td><td>WPA2 networks only.</td></tr>
+      <tr><td>Intel older than AX200, other Broadcom cards</td><td><span class="st n">No driver yet</span></td><td></td></tr>
+      <tr><td>Ethernet: Intel, Realtek, Broadcom, Aquantia, Qualcomm Atheros, common USB adapters</td><td><span class="st w">Works</span></td><td>Some Realtek RTL8168H ports sometimes get no address.</td></tr>
+      <tr><td>Android phone, USB tethering on</td><td><span class="st x">Experimental</span></td><td>Plug in and turn tethering on before starting the PC.</td></tr>
+      <tr><td>iPhone, Personal Hotspot on</td><td><span class="st x">Experimental</span></td><td>Must already trust this PC. On by default.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="rest">Processor, memory, disk</h2>
+  <table class="hw">
+    <thead><tr><th scope="col">Part</th><th scope="col">Needs</th></tr></thead>
+    <tbody>
+      <tr><td>Processor</td><td>Intel or AMD, x86-64-v2 or newer: Intel Core i from the first generation (Nehalem), AMD FX (Bulldozer) and after.</td></tr>
+      <tr><td>Memory</td><td>8 GB or more; 16 GB recommended. Built-in graphics borrow part of it, so 12 GB or more there.</td></tr>
+      <tr><td>Disk</td><td>NVMe, or SATA in AHCI mode, with 60 GB or more of empty (unallocated) space. Built-in eMMC can't be installed to yet.</td></tr>
+      <tr><td>Firmware</td><td>64-bit UEFI, with Secure Boot off.</td></tr>
+      <tr><td>USB stick</td><td>8 GB or more. 32 GB or more for the Offline installer.</td></tr>
+      <tr><td>Virtual machines</td><td>Not supported: Setu needs a real graphics card and real disks.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="options">Boot options</h2>
+  <p>If one feature causes trouble, you can turn just that one off. Open <code>EFI/setu/choices.cfg</code> on the stick's small first partition, and add the option at the very end of the macOS line, after a space. From 0.6.6, <code>setu update</code> keeps it.</p>
+  <table class="hw">
+    <thead><tr><th scope="col">Add this</th><th scope="col">When</th></tr></thead>
+    <tbody>
+      <tr><td><code>--no-wifi-native</code></td><td>Wi-Fi inside macOS causes trouble</td></tr>
+      <tr><td><code>--no-bluetooth-lend</code></td><td>Bluetooth causes trouble</td></tr>
+      <tr><td><code>--no-audio</code></td><td>Sound causes trouble</td></tr>
+      <tr><td><code>--no-acpi-hardware</code></td><td>Battery, lid or brightness keys cause trouble</td></tr>
+      <tr><td><code>--no-cpu-balanced</code></td><td>You want full processor speed on a low-power Intel laptop</td></tr>
+      <tr><td><code>--host-cursor off</code></td><td>The pointer is in the wrong place</td></tr>
+      <tr><td><code>--no-iphone-tethering</code></td><td>A plugged-in iPhone causes trouble</td></tr>
+    </tbody>
+  </table>
+  <p class="why">Then send a log from the boot that broke: <code>setu log --output log.txt</code>. Can't see the small partition in Windows? Ask in <a href="https://discord.gg/M66z9fPJy5">#help</a>.</p>
+
+  <h2 id="known">Known issues in 0.6.6</h2>
+  <p>Things that don't work yet, so you know before you start.</p>
+  <ul class="see-list" style="margin-top:18px">
+    <li><span>It's slower than a real Mac. macOS gets the 8 cores of the Mac it runs as.</span></li>
+    <li><span>Don't install macOS updates like 27.3 yet. Setu installs 27.2.</span></li>
+    <li><span>Microphones don't work. Laptops with SoundWire speakers, and Lunar Lake and Panther Lake laptops, have no speaker sound yet.</span></li>
+    <li><span>Real sleep isn't here: the screen goes dark, but the PC keeps running.</span></li>
+    <li><span>A second monitor can only mirror the first.</span></li>
+    <li><span>USB devices plugged in after macOS starts may not show up.</span></li>
+    <li><span>AirDrop doesn't work. WebGL in Safari doesn't work. Green blocks can show in videos and on the lock screen.</span></li>
+    <li><span>macOS sees less memory than your PC has.</span></li>
+  </ul>
+
+  <h2 id="faq">FAQ</h2>
+  <div class="faq">
+    <details><summary>Will it touch Windows?</summary><div><p>No. The installer only uses unallocated space. It never resizes or deletes a partition, checks the disk's partition table before it writes, and reads back every write it makes. <b>Install check (dry run)</b> plans the whole install and writes nothing.</p></div></details>
+    <details><summary>How long does an install take?</summary><div><p>About an hour over the internet, less with an Offline stick. Keep the charger in, don't power off, and keep the network up.</p></div></details>
+    <details><summary>Why is it slow?</summary><div><p>macOS is built for Apple's processors, so Setu translates it as it runs. The first start, and the first after an update, are the slowest. Reduce Transparency and Reduce Motion (System Settings → Accessibility → Display) help. Speed is the main focus of the next big release.</p></div></details>
+    <details><summary>Do sound and Bluetooth work?</summary><div><p>Yes: your PC's speakers and headphone jack, and Bluetooth mice, keyboards, headphones and phones. Microphones don't work yet.</p></div></details>
+    <details><summary>Can the boot files live on my SSD instead of the stick?</summary><div><p>Not yet. Keep the stick plugged in and start from it.</p></div></details>
+    <details><summary>I'm on Setu. Do I reinstall?</summary><div><p>No. Run <code>setu update</code> on your stick from the latest download. Your macOS stays.</p></div></details>
+    <details><summary>Does it work in a virtual machine?</summary><div><p>No. It needs a real graphics card and real NVMe or SATA disks.</p></div></details>
+    <details><summary>Is it free? Who makes it?</summary><div><p>Free and open source. Setu is built by Garvit Surana, with code from contributors and logs from testers. It contains no Apple software; you're responsible for following Apple's license terms.</p></div></details>
+  </div>
+</main>
+</div>
+<script src="pages.js"></script>
+<script src="guide.js"></script>
+</body>
+</html>

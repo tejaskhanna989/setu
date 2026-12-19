@@ -1,0 +1,20 @@
+[package]
+name = "setu-metal-input"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "C interface to Setu's Metal library parser for the hosted shader compilers"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[lib]
+path = "lib.rs"
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]
+setu-contracts = { path = "../../../../setu-contracts", default-features = false }
+setu-crypto = { path = "../../../../setu-crypto" }

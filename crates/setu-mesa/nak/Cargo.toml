@@ -1,0 +1,25 @@
+[package]
+name = "setu-mesa-nak"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+name = "nak_rs"
+path = "../../../third_party/mesa/src/nouveau/compiler/nak/lib.rs"
+
+[lints.rust]
+warnings = "allow"
+
+[dependencies]
+std = { package = "setu-mesa-std", path = "../std" }
+rustc-hash = { package = "setu-mesa-rustc-hash", path = "../rustc-hash" }
+bitview = { package = "setu-mesa-bitview", path = "../bitview" }
+compiler = { package = "setu-mesa-compiler", path = "../compiler" }
+nak_bindings = { package = "setu-mesa-nak-bindings", path = "../nak-bindings" }
+nak_ir_proc = { package = "setu-mesa-nak-ir-proc", path = "../nak-ir-proc" }
+nak_latencies = { package = "setu-mesa-nak-latencies", path = "../nak-latencies" }
+nv_push_rs = { package = "setu-mesa-nv-push", path = "../nv-push" }
+nvidia_headers = { package = "setu-mesa-nvidia-headers", path = "../nvidia-headers" }
+paste = "1"

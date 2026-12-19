@@ -1,0 +1,5 @@
+# Preserve upstream/checksummed bytes on Windows as on Unix.
+third_party/mbedtls/** -text
+crates/setu-tls/tests/fixtures/** -text
+guest/setu-app/*.sh text eol=lf
+crates/setu-cli/src/setup/firmware/notices/** -text

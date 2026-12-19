@@ -1,0 +1,13 @@
+/target/
+/crates/*/target/
+/*.rcgu.o
+/.setu/
+/.tools
+*.ipsw
+*.dmg
+*.part
+*.part.json
+.DS_Store
+/GOAL.md
+/docs/
+/AGENTS.md

@@ -1,0 +1,34 @@
+[package]
+name = "setu-dev"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Setu's research and development commands"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+# The research and development commands; the shipped `setu` is setu-cli's.
+[[bin]]
+name = "setu-dev"
+path = "src/main.rs"
+
+[dependencies]
+setu-engine = { path = "../setu-engine" }
+setu-contracts = { path = "../setu-contracts" }
+setu-formats = { path = "../setu-formats", default-features = false }
+anyhow.workspace = true
+clap.workspace = true
+serde = { workspace = true, features = ["std"] }
+serde_json.workspace = true
+hex.workspace = true
+tempfile.workspace = true
+setu-cli.workspace = true
+setu-compiler.workspace = true
+setu-loader.workspace = true
+
+[dev-dependencies]
+zip = { version = "4", default-features = false, features = ["deflate"] }
+
+[lints]
+workspace = true
