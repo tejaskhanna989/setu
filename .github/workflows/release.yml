@@ -64,6 +64,9 @@ jobs:
 
   app:
     needs: version
+    # Only a release carries Setu.app into the EFI; a manual run builds
+    # setu.efi without it, so it needs no macOS runner.
+    if: github.ref_type == 'tag'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -87,6 +90,8 @@ jobs:
 
   efi:
     needs: [version, app]
+    # The app is skipped on a manual run; build the EFI anyway.
+    if: always() && needs.version.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 330
     env:
@@ -168,11 +173,13 @@ jobs:
           key: nvk-${{ steps.keys.outputs.nvk }}-${{ hashFiles('xtask/src/gpu/**', 'crates/setu-driver-gpu/**', 'crates/setu-mesa/**', 'third_party/patches/**', 'third_party/*.sparse', '.github/spirv.sh', 'rust-toolchain.toml') }}
 
       - uses: actions/download-artifact@v4
+        if: github.ref_type == 'tag'
         with:
           name: setu-app
           path: app
 
       - name: Unpack Setu.app
+        if: github.ref_type == 'tag'
         run: |
           tar -C app -xf app/Setu.app.tar
           echo "SETU_APP=$PWD/app/Setu.app" >> "$GITHUB_ENV"
