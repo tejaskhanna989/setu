@@ -46,7 +46,12 @@ const FULL_TOOL_SOURCES: [&str; 5] = [
 const GENERATED_HEADERS: [&str; 4] = ["IR", "Analysis", "CodeGen", "TargetParser"];
 /// Additional directories under `llvm/` whose `CMakeLists.txt` names generated
 /// files produced by full `llvm-tblgen` (`(source_under_llvm, output_under_generated)`).
-const GENERATED_TARGETS: [(&str, &str); 1] = [("lib/Target/X86", "llvm/Target/X86")];
+const GENERATED_TARGETS: [(&str, &str); 2] = [
+    ("lib/Target/X86", "llvm/Target/X86"),
+    // OpenMP's directive declarations and implementations, which
+    // OpenMPOpt.cpp includes (`OMP.h.inc`).
+    ("include/llvm/Frontend/OpenMP", "llvm/Frontend/OpenMP"),
+];
 /// Every source file of these libraries, under `llvm/lib`.
 const AIR_LIBRARIES: [&str; 38] = [
     "Support",
@@ -328,6 +333,22 @@ fn tablegen_headers(tool: &Path, llvm: &Path, generated: &Path) -> Result<()> {
     Ok(())
 }
 
+/// LLVM's configured headers, which its CMake build writes with
+/// `configure_file` rather than `tablegen()`: the instrumentor's runtime
+/// helper, read into `InstrumentorVariables.inc`.
+fn configured_headers(llvm: &Path, generated: &Path) -> Result<()> {
+    let source = llvm.join("include/llvm/Transforms/IPO");
+    let template = fs::read_to_string(source.join("InstrumentorVariables.inc.in"))
+        .context("reading InstrumentorVariables.inc.in")?;
+    let helper = fs::read_to_string(source.join("InstrumentorRuntimeHelper.h"))
+        .context("reading InstrumentorRuntimeHelper.h")?;
+    let output = generated.join("llvm/Transforms/IPO/InstrumentorVariables.inc");
+    fs::create_dir_all(output.parent().context("InstrumentorVariables.inc")?)?;
+    fs::write(&output, template.replace("@LLVM_INSTRUMENTOR_RUNTIME_HELPER@", &helper))
+        .with_context(|| format!("writing {}", output.display()))?;
+    Ok(())
+}
+
 /// LLVM's target tables, from the `tablegen()` calls of target `CMakeLists.txt` files.
 fn tablegen_targets(tool: &Path, llvm: &Path, generated: &Path) -> Result<()> {
     for (source_rel, output_rel) in GENERATED_TARGETS {
@@ -563,6 +584,10 @@ fn library_units(
     }
     flags.push(format!("-I{}", generated.join("llvm/Target/X86").display()));
     flags.push(format!("-I{}", llvm.join("lib/Target/X86").display()));
+    // Two sources use std::hex and std::setw without including <iomanip>,
+    // which libstdc++ includes anyway but the freestanding headers do not.
+    flags.push("-include".to_owned());
+    flags.push("iomanip".to_owned());
 
     let mut units = Vec::new();
     let library = llvm.join("lib");
@@ -636,6 +661,7 @@ pub fn build(toolchain: &Toolchain, jobs: u16, test: bool) -> Result<()> {
         jobs,
     )?;
     tablegen_targets(&full_tool, &llvm, &generated)?;
+    configured_headers(&llvm, &generated)?;
 
     let target = format!("--target={NATIVE_TARGET}");
     let objects = directory.join("objects");
