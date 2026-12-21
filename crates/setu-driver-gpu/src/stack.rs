@@ -408,14 +408,14 @@ pub static INTEL: GpuStack = GpuStack {
         feature = "metal-linked",
         not(test),
         target_os = "uefi",
-        setu_vulkan_intel
+        any(setu_vulkan_intel, setu_vulkan_intel_hasvk)
     ))]
     vulkan: Some(crate::metal::intel::DRIVER),
     #[cfg(all(
         feature = "metal-linked",
         not(test),
         target_os = "uefi",
-        not(setu_vulkan_intel)
+        not(any(setu_vulkan_intel, setu_vulkan_intel_hasvk))
     ))]
     vulkan: None,
 };
@@ -489,68 +489,73 @@ pub static INTEL_I915: GpuStack = GpuStack {
         feature = "metal-linked",
         not(test),
         target_os = "uefi",
-        setu_vulkan_intel
+        any(setu_vulkan_intel, setu_vulkan_intel_hasvk)
     ))]
     vulkan: Some(crate::metal::intel::DRIVER),
     #[cfg(all(
         feature = "metal-linked",
         not(test),
         target_os = "uefi",
-        not(setu_vulkan_intel)
+        not(any(setu_vulkan_intel, setu_vulkan_intel_hasvk))
     ))]
     vulkan: None,
 };
 
-/// Intel GPUs i915 binds but ANV does not open (Haswell, Broadwell): i915
-/// still drives the display, and Mesa's lavapipe (software Vulkan on the
-/// CPU) serves the Metal device. Registered last for Intel, so every GPU
-/// a hardware Vulkan driver serves keeps its own stack.
-#[cfg(feature = "i915-port")]
-pub static INTEL_SOFTWARE: GpuStack = GpuStack {
+/// The software stack: lavapipe draws the Metal device while the GPU's own
+/// kernel driver drives the panel. It has no kernel driver of its own, so it
+/// is never selected by [`GpuStack::select`]; the boot names it for a GPU
+/// whose Vulkan driver cannot serve Metal when the image links `swrast`.
+#[cfg(all(setu_vulkan_swrast, feature = "metal-linked", not(test), target_os = "uefi"))]
+pub static SOFTWARE: GpuStack = GpuStack {
     vendor: Vendor::Intel,
     kernel: Kernel {
-        driver: "i915",
-        admits: |adapter| {
-            if crate::i915::platform(adapter.device).is_some() {
-                Ok(())
-            } else {
-                Err(adapter.unavailable_reason())
-            }
-        },
+        driver: "software",
+        admits: |_| Ok(()),
         registers: |_| 0,
-        aperture: Some(2),
-        takeover: crate::i915::takeover,
-        keeps_picture: |_| false,
-        dma_bits: crate::i915::dma_bits,
-        integrated: crate::i915::integrated,
+        aperture: None,
+        takeover: |_| crate::cold::Takeover::Claim,
+        dma_bits: |_| 32,
+        integrated: |_| true,
         probed_integrated: None,
         discovered_integrated: None,
-        chip: crate::i915::query::chip,
-        memory_bytes: crate::i915::query::memory_bytes,
+        chip: |_| None,
+        memory_bytes: |_| None,
         reset: None,
-        describe: Some(crate::i915::query::describe),
-        version: versions::I915,
-        reads_rom: true,
-        unloads_on_boot_cpu: false,
+        describe: None,
+        version: None,
+        reads_rom: false,
+        unloads_on_boot_cpu: true,
         pages_bounded: false,
     },
-    #[cfg(feature = "metal")]
     metal: Some(crate::metal::software::ADMISSION),
-    #[cfg(all(
-        feature = "metal-linked",
-        not(test),
-        target_os = "uefi",
-        setu_vulkan_swrast
-    ))]
     vulkan: Some(crate::metal::software::DRIVER),
-    #[cfg(all(
-        feature = "metal-linked",
-        not(test),
-        target_os = "uefi",
-        not(setu_vulkan_swrast)
-    ))]
-    vulkan: None,
 };
+
+/// The software stack for a GPU whose own Vulkan driver cannot serve Metal,
+/// when the image links lavapipe. Haswell's i915 drives the panel while the
+/// software driver draws. `None` in an image without the software driver, or
+/// for any other GPU.
+pub fn software_for(device: u32) -> Option<&'static GpuStack> {
+    // When hasvk is linked, Haswell has a hardware Vulkan driver: let the
+    // i915 stack drive Metal through it instead of falling back to lavapipe.
+    #[cfg(all(
+        setu_vulkan_swrast,
+        not(setu_vulkan_intel_hasvk),
+        feature = "metal-linked",
+        feature = "i915-port",
+        not(test),
+        target_os = "uefi"
+    ))]
+    if u16::try_from(device)
+        .ok()
+        .and_then(crate::i915::handed)
+        .is_some_and(|platform| platform.name == "HASWELL")
+    {
+        return Some(&SOFTWARE);
+    }
+    let _ = device;
+    None
+}
 
 /// Brings Linux up and registers every kernel driver built into the image,
 /// stopping at the first stage that fails. Linux then matches each presented
@@ -1010,10 +1015,11 @@ mod tests {
                 }
             }
         }
-        // i915: Skylake to Ice Lake (118) and Tiger Lake to Meteor Lake, DG1
-        // and DG2 (105), each of which xe takes if i915's probe fails; xe:
-        // Lunar Lake, Battlemage, Panther Lake, Wildcat Lake and ATS-M.
-        assert_eq!((i915, fallback, xe), (223, 105, 33));
+        // i915: Haswell (60), Skylake to Ice Lake (118) and Tiger Lake to
+        // Meteor Lake, DG1 and DG2 (105), each of which xe takes if i915's
+        // probe fails; xe: Lunar Lake, Battlemage, Panther Lake, Wildcat
+        // Lake and ATS-M.
+        assert_eq!((i915, fallback, xe), (283, 105, 33));
         for (device, driver) in [
             (0x1916, "i915"),
             (0x8a56, "i915"),
@@ -1043,9 +1049,9 @@ mod tests {
         assert!(!INTEL_I915.draws());
         #[cfg(feature = "metal")]
         assert!(INTEL_I915.metal.is_some());
-        // Broadwell, Haswell, i830, the IDs Mesa leaves out and Nova Lake,
-        // which xe names no GuC image for, are no driver's.
-        for device in [0x1616, 0x0416, 0x3577, 0x8a70, 0x4c80, 0xd750] {
+        // Broadwell, i830, the IDs Mesa leaves out and Nova Lake, which xe
+        // names no GuC image for, are no driver's. Haswell is i915's now.
+        for device in [0x1616, 0x3577, 0x8a70, 0x4c80, 0xd750] {
             let adapter = with(device);
             assert_eq!(
                 GpuStack::select(&adapter).err(),

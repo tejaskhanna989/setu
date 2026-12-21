@@ -23,28 +23,34 @@ use std::{
     process::Command,
 };
 
-/// What the natively built `llvm-min-tblgen` is made of, under `llvm/`.
-const MIN_TOOL_SOURCES: [&str; 4] = [
+/// The first, minimal TableGen: exactly LLVM's `llvm-min-tblgen`, whose
+/// sources do not read the generated headers it makes. LLVM builds this one
+/// first for the same reason: the fuller tool below needs `GenVT.inc` to
+/// compile, and only this tool can generate it.
+const BOOTSTRAP_SOURCES: [&str; 4] = [
     "lib/Support",
     "lib/Demangle",
     "lib/TableGen",
     "utils/TableGen/Basic",
 ];
-/// Additional sources that turn `llvm-min-tblgen` into full `llvm-tblgen`
-/// (with X86 target emitters), under `llvm/`.
-const FULL_TOOL_SOURCES: [&str; 3] = [
+/// What the natively built `llvm-tblgen` is made of, under `llvm/`.
+const TOOL_SOURCES: [&str; 9] = [
+    "lib/Support",
     "lib/CodeGenTypes",
+    "lib/Demangle",
+    "lib/TableGen",
+    "utils/TableGen/Basic",
     "utils/TableGen/Common",
+    "utils/TableGen/Common/GlobalISel",
+    "utils/TableGen/Common/GlobalISel/MatchTable",
     "utils/TableGen",
 ];
-/// The `include/llvm` directories whose `CMakeLists.txt` names generated files
-/// produced by `llvm-min-tblgen`.
-const GENERATED_HEADERS: [&str; 4] = ["IR", "Analysis", "CodeGen", "TargetParser"];
-/// Additional directories under `llvm/` whose `CMakeLists.txt` names generated
-/// files produced by full `llvm-tblgen` (`(source_under_llvm, output_under_generated)`).
-const GENERATED_TARGETS: [(&str, &str); 1] = [("lib/Target/X86", "llvm/Target/X86")];
+/// Of `utils/TableGen`, only the small tool's own unit.
+const TOOL_MAIN: &str = "llvm-min-tblgen.cpp";
+/// The `include/llvm` directories whose `CMakeLists.txt` names generated files.
+const GENERATED: [&str; 5] = ["IR", "Analysis", "CodeGen", "TargetParser", "Frontend/OpenMP"];
 /// Every source file of these libraries, under `llvm/lib`.
-const AIR_LIBRARIES: [&str; 38] = [
+const AIR_LIBRARIES: [&str; 45] = [
     "Support",
     "Demangle",
     "BinaryFormat",
@@ -58,40 +64,85 @@ const AIR_LIBRARIES: [&str; 38] = [
     "Analysis",
     "Object",
     "ProfileData",
-    "Target",
-    "TargetParser",
-    "MC",
-    "MC/MCDisassembler",
-    "MC/MCParser",
-    "MCA",
-    "CodeGen",
-    "CodeGen/AsmPrinter",
-    "CodeGen/GlobalISel",
-    "CodeGen/SelectionDAG",
-    "CodeGenTypes",
-    "Passes",
-    "Transforms/Utils",
-    "Transforms/InstCombine",
-    "Transforms/AggressiveInstCombine",
-    "Transforms/Scalar",
-    "Transforms/IPO",
-    "Transforms/Vectorize",
-    "Transforms/ObjCARC",
-    "Transforms/CFGuard",
-    "Transforms/Instrumentation",
+    // llvmpipe compiles its shaders with LLVM's MCJIT. The AIR compiler alone
+    // needs none of these, so a default image still omits them: the
+    // `SETU_VULKAN_SWRAST` build adds them to the same archive.
     "ExecutionEngine",
     "ExecutionEngine/MCJIT",
     "ExecutionEngine/RuntimeDyld",
-    "Target/X86",
-];
-/// Subdirectories of `Target/X86` whose sources are also compiled into `libsetu-llvm.a`.
-const X86_SUBDIRS: [&str; 6] = [
-    "Target/X86/GISel",
+    "TextAPI",
+    // The native code generator MCJIT runs: instruction selection, register
+    // allocation, object emission and the pass pipeline around them.
+    "CodeGen",
+    "CodeGenTypes",
+    "CodeGen/AsmPrinter",
+    "CodeGen/SelectionDAG",
+    "CodeGen/GlobalISel",
+    "Target",
+    "Frontend/OpenMP",
+    "MC/MCParser",
+    "Transforms/Instrumentation",
+    "Transforms/ObjCARC",
+    "Transforms/AggressiveInstCombine",
+    "CodeGen/LiveDebugValues",
+    "MC/MCDisassembler",
+    "Transforms/Vectorize/SandboxVectorizer",
+    "DebugInfo/DWARF",
     "Target/X86/MCTargetDesc",
     "Target/X86/AsmParser",
-    "Target/X86/Disassembler",
-    "Target/X86/MCA",
     "Target/X86/TargetInfo",
+    "Target/X86/GISel",
+    "DebugInfo/CodeView",
+    "AsmParser",
+    "Transforms/Scalar",
+    "Transforms/IPO",
+    "Transforms/Vectorize",
+    "Transforms/InstCombine",
+    "Transforms/Coroutines",
+    "MC",
+    "Passes",
+    "IRReader",
+];
+/// The passes the AIR compiler runs, by source, with the C API's data layouts
+/// and the bitcode writer's string table.
+const UNITS: [&str; 31] = [
+    "MC/StringTableBuilder.cpp",
+    // The X86 target machine and codegen pass builder need these two.
+    "TargetParser/TargetDataLayout.cpp",
+    "IRPrinter/IRPrintingPasses.cpp",
+    // MCJIT's X86 code generator calls these two; without them the final
+    // link has unresolved DWARFExpression::Operation::extract and
+    // isCFGuardCall symbols.
+    "DebugInfo/DWARF/LowLevel/DWARFExpression.cpp",
+    "Transforms/CFGuard/CFGuard.cpp",
+    // Only the Object readers MCJIT uses for its in-memory ELF image; the
+    // other formats and architectures would pull in unrelated parsers.
+    "Object/Object.cpp",
+    "Object/ObjectFile.cpp",
+    "Object/ELF.cpp",
+    "Object/COFFImportFile.cpp",
+    "Object/Archive.cpp",
+    "Object/COFFObjectFile.cpp",
+    "Object/MachOObjectFile.cpp",
+    "Object/ELFObjectFile.cpp",
+    "Object/Error.cpp",
+    "Object/SymbolicFile.cpp",
+    "Object/BuildID.cpp",
+    "CodeGenTypes/LowLevelType.cpp",
+    "ExecutionEngine/RuntimeDyld/Targets/RuntimeDyldELFMips.cpp",
+    "TargetParser/SubtargetFeature.cpp",
+    "Support/Process.cpp",
+    "Target/Target.cpp",
+    "TargetParser/AMDGPUTargetParser.cpp",
+    "TargetParser/ARMTargetParser.cpp",
+    "TargetParser/ARMTargetParserCommon.cpp",
+    "TargetParser/Triple.cpp",
+    "Transforms/IPO/AlwaysInliner.cpp",
+    "Transforms/IPO/GlobalOpt.cpp",
+    "Transforms/Scalar/DCE.cpp",
+    "Transforms/Scalar/InstSimplifyPass.cpp",
+    "Transforms/Scalar/SCCP.cpp",
+    "Transforms/Scalar/SROA.cpp",
 ];
 /// Extra single units under `llvm/lib`.
 const UNITS: [&str; 0] = [];
@@ -124,30 +175,51 @@ const LIBCXX: [&str; 23] = [
 /// Units of [`LIBRARIES`] that bring what the image lacks: processes, signals
 /// and sockets, or object files through a profile's reader and the legacy
 /// passes through `Analysis.cpp`. `compat/llvm` has what nothing reaches of them.
-const SKIPPED: [&str; 20] = [
+const SKIPPED: [&str; 25] = [
     "Analysis/Analysis.cpp",
     "CodeGen/AssignmentTrackingAnalysis.cpp",
     "Object/IRObjectFile.cpp",
     "Object/IRSymtab.cpp",
     "Object/ModuleSymbolTable.cpp",
+    "Support/DynamicLibrary.cpp",
+    // The software JIT's stand-in below maps LLVM's code through the image's
+    // window; the Unix mmap/mprotect path would only ever yield NX pages.
+    "Support/Memory.cpp",
+    // The AIR compiler's own stand-in defines these C entry points.
+    "Passes/PassBuilderBindings.cpp",
+    // PGO instrumentation and the CMake-configured instrumentor table are
+    // not used by the JIT.
+    "Transforms/IPO/InstrumentorStubPrinter.cpp",
+    "Transforms/IPO/MemProfContextDisambiguation.cpp",
+    "ExecutionEngine/GDBRegistrationListener.cpp",
+    // The software JIT emits COFF objects (the image is built for
+    // x86_64-pc-cygwin), so RuntimeDyldCOFF must be present to load them;
+    // MachO never applies.
+    "RuntimeDyld/RuntimeDyldMachO.cpp",
     "Object/OffloadBinary.cpp",
     "Object/RecordStreamer.cpp",
     "ProfileData/InstrProfCorrelator.cpp",
     "ProfileData/InstrProfReader.cpp",
     "Support/CachePruning.cpp",
     "Support/CrashRecoveryContext.cpp",
-    "Support/DynamicLibrary.cpp",
     "Support/ExponentialBackoff.cpp",
     "Support/LockFileManager.cpp",
-    "Support/Memory.cpp",
     "Support/Mustache.cpp",
     "Support/Program.cpp",
     "Support/Signals.cpp",
     "Support/raw_os_ostream.cpp",
     "Support/raw_socket_stream.cpp",
+
 ];
 /// Setu's own, under `compat/llvm`.
 const SETU: [&str; 3] = ["passes", "runtime", "support"];
+
+/// Software-JIT stubs, compiled from `xtask/src/gpu/compat/` into the
+/// archive outside the setu-driver-gpu crate.
+const JIT_STUBS: &str = "jit_stubs";
+/// LLVM's mapped-memory API, served by the image's executable code allocator
+/// instead of the C library's NX-only mappings.
+const JIT_MEMORY: &str = "jit_memory";
 pub(super) const CXX_FLAGS: [&str; 8] = [
     "-std=c++17",
     "-O2",
@@ -307,9 +379,11 @@ fn tablegen_directory(
     Ok(())
 }
 
-/// LLVM's generated headers, from the `tablegen()` calls of `include/llvm/*/CMakeLists.txt`.
+/// LLVM's generated headers, from the `tablegen()` calls of its own
+/// `CMakeLists`. The minimal tool registers every emitter `include/llvm` needs
+/// but none that need those headers to compile.
 fn tablegen_headers(tool: &Path, llvm: &Path, generated: &Path) -> Result<()> {
-    for directory in GENERATED_HEADERS {
+    for directory in GENERATED {
         let source = llvm.join("include/llvm").join(directory);
         if source.is_dir() {
             tablegen_directory(
@@ -324,45 +398,76 @@ fn tablegen_headers(tool: &Path, llvm: &Path, generated: &Path) -> Result<()> {
     Ok(())
 }
 
-/// LLVM's target tables, from the `tablegen()` calls of target `CMakeLists.txt` files.
-fn tablegen_targets(tool: &Path, llvm: &Path, generated: &Path) -> Result<()> {
-    for (source_rel, output_rel) in GENERATED_TARGETS {
-        let source = llvm.join(source_rel);
-        if source.is_dir() {
-            tablegen_directory(
-                tool,
-                llvm,
-                Some(generated),
-                &source,
-                &generated.join(output_rel),
-            )?;
-        }
+/// The X86 backend's generated instruction tables, which need both the
+/// headers above and the full tool's emitters. Mesa's software JIT has no
+/// native target to use without them.
+fn tablegen_target(tool: &Path, llvm: &Path, generated: &Path) -> Result<()> {
+    if llvm.join("lib/Target/X86/X86.td").is_file() {
+        tablegen_directory(
+            tool,
+            llvm,
+            &llvm.join("lib/Target/X86"),
+            &generated.join("X86"),
+        )?;
     }
     Ok(())
 }
 
-fn tool_flags(llvm: &Path, generated: Option<&Path>) -> Vec<String> {
+/// Builds a TableGen for this machine: first `llvm-min-tblgen`, then the full
+/// tool once the headers the first generates exist.
+fn build_tool(
+    toolchain: &Toolchain,
+    llvm: &Path,
+    directory: &Path,
+    generated: &Path,
+    bootstrap: bool,
+    jobs: u16,
+) -> Result<PathBuf> {
+    let name = if bootstrap {
+        "llvm-min-tblgen"
+    } else {
+        "llvm-tblgen"
+    };
+    let objects = directory.join(if bootstrap { "tool-min" } else { "tool" });
+    fs::create_dir_all(&objects)?;
     let mut flags: Vec<String> = CXX_FLAGS.map(str::to_owned).to_vec();
     flags.push("-O1".to_owned());
     if cfg!(windows) {
         flags.extend(TOOL_WINDOWS_FLAGS.map(str::to_owned));
     }
-    if let Some(generated) = generated {
-        flags.push(format!("-I{}", generated.display()));
-    }
-    for include in [gpu().join("compat/llvm/include"), llvm.join("include")] {
+    for include in [
+        gpu().join("compat/llvm/include"),
+        generated.to_owned(),
+        llvm.join("include"),
+    ] {
         flags.push(format!("-I{}", include.display()));
     }
-    flags
-}
-
-fn collect_tool_units(
-    llvm: &Path,
-    objects: &Path,
-    files: &[PathBuf],
-    base_flags: &[String],
-) -> Result<Vec<Unit>> {
-    files
+    let mut files = Vec::new();
+    let sources_list: &[&str] = if bootstrap {
+        &BOOTSTRAP_SOURCES
+    } else {
+        &TOOL_SOURCES
+    };
+    for source in sources_list {
+        let source = llvm.join(source);
+        sources(&source, &["cpp", "c"], &mut files)?;
+    }
+    sources(&llvm.join("lib/Support/BLAKE3"), &["c"], &mut files)?;
+    if bootstrap {
+        files.push(llvm.join("utils/TableGen").join(TOOL_MAIN));
+    }
+    files.retain(|file| {
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        let parent = file.parent().and_then(Path::file_name).unwrap_or_default();
+        // The full tool needs every emitter's `-gen-*` option for the X86
+        // tables, but only its own main; the minimal tool keeps only the one
+        // main LLVM gives it. Both drop BLAKE3's SIMD units, which the native
+        // toolchain cannot assemble here.
+        (bootstrap || name != "llvm-tblgen.cpp")
+            && (parent != "BLAKE3"
+                || !name.contains("avx") && !name.contains("sse") && !name.contains("neon"))
+    });
+    let units = files
         .iter()
         .map(|file| {
             let mut flags = base_flags.to_vec();
@@ -380,10 +485,9 @@ fn collect_tool_units(
             }
             unit(file, objects, llvm, &flags)
         })
-        .collect()
-}
-
-fn link_tool(toolchain: &Toolchain, tool: &Path, units: &[Unit], label: &str) -> Result<()> {
+        .collect::<Result<Vec<_>>>()?;
+    compile(&toolchain.clang, directory, &units, jobs)?;
+    let tool = directory.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
     let newest = units
         .iter()
         .map(|unit| fs::metadata(&unit.output)?.modified())
@@ -506,7 +610,22 @@ pub(super) fn cxx_flags(common: &[String]) -> Vec<String> {
     ] {
         flags.extend(["-isystem".to_owned(), include.display().to_string()]);
     }
-    flags.extend_from_slice(common);
+    // Mesa must see the same patched LLVM headers as the libraries it links.
+    // Meson puts the system LLVM headers on the path; mixing them with
+    // third_party's TargetOptions makes EngineBuilder's MAttrs land 8 bytes
+    // from where the Mesa template and LLVM's constructor each expect it.
+    let common: Vec<String> = common
+        .iter()
+        .filter(|flag| !flag.contains("/usr/lib/llvm-22/include"))
+        .cloned()
+        .collect();
+    flags.extend(common);
+    for include in [
+        third_party("llvm").join("llvm/include"),
+        build_directory("llvm").join("generated"),
+    ] {
+        flags.extend(["-I".to_owned(), include.display().to_string()]);
+    }
     flags.extend(CXX_FLAGS.map(str::to_owned));
     flags.extend(TARGET_CXX_FLAGS.map(str::to_owned));
     flags
@@ -552,9 +671,15 @@ fn library_units(
 ) -> Result<Vec<Unit>> {
     fs::create_dir_all(objects)?;
     let llvm = checkout.join("llvm");
+    let x86 = llvm.join("lib/Target/X86");
     let compat = gpu().join("compat");
     let mut flags = target_flags(toolchain, checkout, target)?;
-    for include in [generated.to_owned(), llvm.join("include")] {
+    for include in [
+        generated.to_owned(),
+        generated.join("X86"),
+        llvm.join("include"),
+        x86.clone(),
+    ] {
         flags.push(format!("-I{}", include.display()));
     }
     flags.push(format!("-I{}", generated.join("llvm/Target/X86").display()));
@@ -570,6 +695,9 @@ fn library_units(
         }
     }
     sources(&library.join("Support/BLAKE3"), &["c"], &mut files)?;
+    if x86.is_dir() {
+        sources(&x86, &["cpp", "c"], &mut files)?;
+    }
     files.retain(|file| {
         let name = file.file_name().unwrap_or_default().to_string_lossy();
         file.parent().and_then(Path::file_name).unwrap_or_default() != "BLAKE3"
@@ -594,6 +722,18 @@ fn library_units(
             "-I{}",
             checkout.join("third-party/siphash/include").display()
         ));
+        if file.ends_with("Transforms/Instrumentation/AddressSanitizer.cpp") {
+            // This unit formats shadow-function names with setw/setfill/hex,
+            // which libc++ without localization does not declare. The small
+            // stand-in is this unit's alone, so no other command changes.
+            flags.push("-include".to_owned());
+            flags.push(
+                crate::tools::root()
+                    .join("xtask/src/gpu/compat/manipulators.h")
+                    .display()
+                    .to_string(),
+            );
+        }
         if file.extension().is_some_and(|extension| extension == "c") {
             flags.retain(|flag| !CXX_ONLY.contains(&flag.as_str()));
             flags.extend(BLAKE3_FLAGS.map(str::to_owned));
@@ -604,6 +744,15 @@ fn library_units(
     for name in SETU {
         let file = compat.join(format!("llvm/{name}.cpp"));
         units.push(unit(&file, objects, &compat, &flags)?);
+    }
+    // Opt-in software-JIT stubs live beside xtask, not in the crate whose
+    // sources trigger the Linux C build on every edit.
+    if checkout.join("llvm/lib/ExecutionEngine/MCJIT").is_dir() {
+        let directory = crate::tools::root().join("xtask/src/gpu");
+        for name in [JIT_STUBS, JIT_MEMORY] {
+            let file = directory.join(format!("compat/{name}.cpp"));
+            units.push(unit(&file, objects, &directory, &flags)?);
+        }
     }
     Ok(units)
 }
@@ -621,17 +770,10 @@ pub fn build(toolchain: &Toolchain, jobs: u16, test: bool) -> Result<()> {
         llvm.display()
     );
     let generated = directory.join("generated");
-    let (shared_units, min_tool) = build_min_tool(toolchain, &llvm, &directory, jobs)?;
-    tablegen_headers(&min_tool, &llvm, &generated)?;
-    let full_tool = build_full_tool(
-        toolchain,
-        &llvm,
-        &generated,
-        &directory,
-        &shared_units,
-        jobs,
-    )?;
-    tablegen_targets(&full_tool, &llvm, &generated)?;
+    let bootstrap = build_tool(toolchain, &llvm, &directory, &generated, true, jobs)?;
+    tablegen_headers(&bootstrap, &llvm, &generated)?;
+    let tool = build_tool(toolchain, &llvm, &directory, &generated, false, jobs)?;
+    tablegen_target(&tool, &llvm, &generated)?;
 
     let target = format!("--target={NATIVE_TARGET}");
     let objects = directory.join("objects");

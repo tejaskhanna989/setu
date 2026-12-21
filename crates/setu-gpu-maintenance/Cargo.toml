@@ -10,7 +10,7 @@ publish = false
 
 [dependencies]
 setu-loader.workspace = true
-setu-formats = { workspace = true, default-features = false }
+setu-formats = { path = "../setu-formats", default-features = false }
 anyhow.workspace = true
 clap.workspace = true
 serde = { workspace = true, features = ["std"] }

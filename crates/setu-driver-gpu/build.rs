@@ -44,8 +44,9 @@ mod xe_tables;
 /// `setu_vulkan_intel` and AMD's `setu_vulkan_amd`, so the crate names only
 /// loader entries the image holds. NVK is always there.
 fn vulkan_drivers() {
-    const OPTIONAL: [(&str, &str); 3] = [
+    const OPTIONAL: [(&str, &str); 4] = [
         ("intel", "setu_vulkan_intel"),
+        ("intel_hasvk", "setu_vulkan_intel_hasvk"),
         ("amd", "setu_vulkan_amd"),
         ("swrast", "setu_vulkan_swrast"),
     ];

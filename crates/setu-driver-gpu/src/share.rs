@@ -20,20 +20,11 @@
 //! then, is the base the growth starts from. The share's VRAM carve-out is
 //! not counted in: it holds what the driver placed first.
 //!
-//! Guest RAM the device imports (IOSurfaces, no-copy buffers, heaps the CPU
-//! reaches) is none of the share's: its pages are the guest's own, and Linux
-//! keeps only their page tables and scatter lists. The device's callers leave
-//! it out of every count here. Counted in, as it was until 0.6.5, it filled
-//! the estimate with Linux far from the limit: a Raptor Lake laptop's desktop
-//! on a 2880x1800 panel was refused an 18x14 texture with 2118 of 3524 MiB
-//! held, and WindowServer died.
-//!
-//! An allocation is refused when either count would pass its line: the
-//! estimate from the base, past the share less a margin ([`margin`]), or
-//! what Linux really holds, past the share less a reserve ([`reserve`]).
-//! i915 fills a buffer's pages at the next submission, which names every
-//! buffer, so what Linux holds lags the device's allocations: to its count
-//! go those made since a submission that completed ([`Settled`]).
+//! The pages an allocation may take are then the larger of what Linux holds
+//! now and what the guest's growth since the base takes, plus its own
+//! growth; past the share less a margin ([`margin`]) it is refused.
+use alloc::format;
+use alloc::string::String;
 use core::sync::atomic::{AtomicPtr, Ordering};
 
 /// Bytes of driver memory each byte the guest holds costs, as a fraction:
@@ -216,6 +207,31 @@ pub fn refuses(
         pages.saturating_add(growth(request)).saturating_add(kept) > state.limit
     };
     past(estimate, margin(state.limit)) || past(taken(state, settled, guest), reserve(state.limit))
+}
+
+/// The numbers [`refuses`] weighed, for a log line that says why an
+/// allocation of `request` bytes was refused.
+pub fn refusal(state: ShareState, base: Base, guest: u64, request: u64) -> String {
+    let mib = |bytes: u64| bytes >> 20;
+    let grown = growth(request);
+    let committed = base
+        .held
+        .saturating_add(growth(guest.saturating_sub(base.guest)));
+    let pages = state.held.max(committed).saturating_add(grown);
+    format!(
+        "held={}M limit={}M base_held={}M base_guest={}M guest={}M request={}M growth={}M \
+         committed={}M pages={}M margin={}M",
+        mib(state.held),
+        mib(state.limit),
+        mib(base.held),
+        mib(base.guest),
+        mib(guest),
+        mib(request),
+        mib(grown),
+        mib(committed),
+        mib(pages),
+        mib(margin(state.limit)),
+    )
 }
 
 #[cfg(test)]

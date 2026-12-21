@@ -43,7 +43,7 @@ pub mod resource;
 pub mod sampler;
 pub mod service;
 pub mod shader;
-#[cfg(any(feature = "xe-port", feature = "i915-port"))]
+#[cfg(setu_vulkan_swrast)]
 pub mod software;
 pub mod sparse;
 pub mod stitching;
