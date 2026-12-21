@@ -32,9 +32,12 @@ const MIN_TOOL_SOURCES: [&str; 4] = [
 ];
 /// Additional sources that turn `llvm-min-tblgen` into full `llvm-tblgen`
 /// (with X86 target emitters), under `llvm/`.
-const FULL_TOOL_SOURCES: [&str; 3] = [
+const FULL_TOOL_SOURCES: [&str; 4] = [
     "lib/CodeGenTypes",
     "utils/TableGen/Common",
+    // The GlobalISel match-table classes, which GlobalISelEmitter.cpp uses:
+    // LLVM keeps them in a subdirectory, which a flat listing misses.
+    "utils/TableGen/Common/GlobalISel",
     "utils/TableGen",
 ];
 /// The `include/llvm` directories whose `CMakeLists.txt` names generated files
