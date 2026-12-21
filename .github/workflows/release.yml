@@ -48,7 +48,9 @@ jobs:
             echo "::error::Cargo.toml has no [workspace.package] version"
             exit 1
           fi
-          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+          # A manual run builds from a branch: there is no tag to compare,
+          # and its artifacts are the point (no release is published).
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$version" ]]; then
             echo "::error::tag $GITHUB_REF_NAME does not match the workspace version $version (expected v$version)"
             exit 1
           fi
@@ -372,6 +374,9 @@ jobs:
 
   release:
     needs: [version, cli]
+    # A manual run only builds the artifacts (setu.efi among them); a release
+    # is published for a tag.
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
