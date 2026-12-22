@@ -5,9 +5,6 @@
 #ifndef SETU_LLVM_SSTREAM
 #define SETU_LLVM_SSTREAM
 #include_next <sstream>
-/* Mesa's C++ printers write to an std::ostream, whose string inserter
-   libc++ declares in <ostream>; libstdc++'s <sstream> includes it. */
-#include <ostream>
 #if defined(_LIBCPP_VERSION) && !_LIBCPP_HAS_LOCALIZATION
 #include <stdio.h>
 #include <string>
