@@ -143,6 +143,15 @@ impl Controller {
         Ok(id.slot)
     }
 
+    /// Whether the device `id` names left the bus for good: its slot is being
+    /// retired or is another device's. One only fenced for a while is not.
+    pub(in crate::usb) fn departed(&self, id: SlotId) -> bool {
+        !self.known_id(id)
+            || self.slots[usize::from(id.slot)]
+                .as_ref()
+                .is_none_or(|state| state.retiring)
+    }
+
     pub(super) fn known_id(&self, id: SlotId) -> bool {
         self.slots
             .get(usize::from(id.slot))

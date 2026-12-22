@@ -340,6 +340,12 @@ pub struct UsbNet {
 }
 
 impl UsbNet {
+    /// Whether the device left the bus: its slot is retired for good, and
+    /// plugged in again it is another device.
+    pub fn gone(&self) -> bool {
+        self.controller.borrow().departed(self.id)
+    }
+
     /// Receive transfers, blocks and frames dropped as damaged. Saturates.
     pub fn rx_dropped(&self) -> u64 {
         self.rx_dropped
