@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Tejas Khanna <khannatejas989@gmail.com>
+Date: Tue, 22 Dec 2026 14:00:00 +0530
+Subject: [PATCH] gallivm: print the debug disassembly without std::ostream
+
+lp_bld_debug prints a disassembled function through std::ostream and
+std::ostringstream, with std::hex, std::setw and std::setfill. Setu's
+libc++ has no localization, and libc++ declares its ostream and iomanip
+only with it, so none of those exist in the image.
+
+The file already includes LLVM's raw_ostream and Format headers: print
+through raw_string_ostream, which holds the text itself, and llvm::format
+for the address column. The two `if (0)` blocks that used the missing
+manipulators are dropped; they never ran.
+---
+ src/gallium/auxiliary/gallivm/lp_bld_debug.cpp | 33 ++++ -----------------------------
+ 1 file changed, 4 insertions(+), 29 deletions(-)
+
+diff --git a/src/gallium/auxiliary/gallivm/lp_bld_debug.cpp b/src/gallium/auxiliary/gallivm/lp_bld_debug.cpp
+--- a/src/gallium/auxiliary/gallivm/lp_bld_debug.cpp
++++ b/src/gallium/auxiliary/gallivm/lp_bld_debug.cpp
+@@ -97,7 +97,7 @@
+  * - http://blog.llvm.org/2010/04/intro-to-llvm-mc-project.html
+  */
+ static size_t
+-disassemble(const void* func, std::ostream &buffer)
++disassemble(const void* func, llvm::raw_ostream &buffer)
+ {
+    const uint8_t *bytes = (const uint8_t *)func;
+ 
+@@ -130,8 +130,7 @@
+        * so that between runs.
+        */
+ 
+-      buffer << std::setw(6) << std::hex << (unsigned long)pc
+-             << std::setw(0) << std::dec << ":";
++      buffer << llvm::format("%6lx:", (unsigned long)pc);
+ 
+       Size = LLVMDisasmInstruction(D, (uint8_t *)bytes + pc, extent - pc, 0, outline,
+                                    sizeof(outline));
+@@ -149,22 +148,6 @@
+       }
+ 
+       /*
+-       * Output the bytes in hexidecimal format.
+-       */
+-
+-      if (0) {
+-         unsigned i;
+-         for (i = 0; i < Size; ++i) {
+-            buffer << std::hex << std::setfill('0') << std::setw(2)
+-                   << static_cast<int> (bytes[pc + i])
+-                   << std::setw(0) << std::dec;
+-         }
+-         for (; i < 16; ++i) {
+-            buffer << "   ";
+-         }
+-      }
+-
+-      /*
+        * Print the instruction.
+        */
+ 
+@@ -201,14 +184,6 @@
+ 
+    LLVMDisasmDispose(D);
+ 
+-   /*
+-    * Print GDB command, useful to verify output.
+-    */
+-   if (0) {
+-      buffer << "disassemble " << std::hex << static_cast<const void*>(bytes) << ' '
+-             << static_cast<const void*>(bytes + pc) << std::dec << '\n';
+-   }
+-
+    return pc;
+ }
+ 
+@@ -216,12 +191,12 @@
+ extern "C" void
+ lp_disassemble(LLVMValueRef func, const void *code)
+ {
+-   std::ostringstream buffer;
+    std::string s;
++   llvm::raw_string_ostream buffer(s);
+ 
+    buffer << LLVMGetValueName(func) << ":\n";
+    disassemble(code, buffer);
+-   s = buffer.str();
++   buffer.flush();
+    os_log_message(s.c_str());
+    os_log_message("\n");
+ }
