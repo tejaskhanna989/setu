@@ -46,8 +46,10 @@ const FULL_TOOL_SOURCES: [&str; 5] = [
 const GENERATED_HEADERS: [&str; 4] = ["IR", "Analysis", "CodeGen", "TargetParser"];
 /// Additional directories under `llvm/` whose `CMakeLists.txt` names generated
 /// files produced by full `llvm-tblgen` (`(source_under_llvm, output_under_generated)`).
-const GENERATED_TARGETS: [(&str, &str); 2] = [
+const GENERATED_TARGETS: [(&str, &str); 3] = [
     ("lib/Target/X86", "llvm/Target/X86"),
+    // PPC's and RISC-V's feature tables, which the JIT's target registry names.
+    ("lib/TargetParser", "llvm/TargetParser"),
     // OpenMP's directive declarations and implementations, which
     // OpenMPOpt.cpp includes (`OMP.h.inc`).
     ("include/llvm/Frontend/OpenMP", "llvm/Frontend/OpenMP"),

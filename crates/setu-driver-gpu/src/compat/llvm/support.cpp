@@ -3,7 +3,7 @@
 // the image has no signals, no processes and no difference of text from binary,
 // reads no profiles and parses no assembly. Each entry stands for a unit that
 // would pull in a file format or a code generator the compiler never runs.
-#include "llvm/ADT/Triple.h"
+#include "llvm/TargetParser/Triple.h"
 #include "llvm/IR/Module.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Object/IRSymtab.h"
