@@ -17,6 +17,8 @@
 #include "llvm/Support/Memory.h"
 #include "llvm/Support/Program.h"
 #include "llvm/Support/Signals.h"
+#include "llvm/TargetParser/PPCTargetParser.h"
+#include "llvm/TargetParser/RISCVISAInfo.h"
 #include "llvm/TargetParser/RISCVTargetParser.h"
 #include <setu/host.h>
 #include <system_error>
@@ -123,6 +125,23 @@ InstrProfReader::create(const Twine &, vfs::FileSystem &, const InstrProfCorrela
 void InstrProfReader::accumulateCounts(CountSumOrPercent &, bool)
 {
 	report_fatal_error("the image reads no profiles");
+}
+
+/* The JIT's target registry names every target, but the image's LLVM holds
+ * X86 alone: PPC keeps its CPU names as given, and RISC-V parses nothing. */
+StringRef PPC::normalizeCPUName(StringRef name)
+{
+	return name;
+}
+
+Expected<std::unique_ptr<RISCVISAInfo>> RISCVISAInfo::parseNormalizedArchString(StringRef)
+{
+	return createStringError(errc::not_supported, "the image has no RISC-V target");
+}
+
+std::vector<std::string> RISCVISAInfo::toFeatures(bool, bool) const
+{
+	report_fatal_error("a RISC-V ISA in AIR");
 }
 
 /* Value tracking asks this of RISC-V's intrinsics alone. */

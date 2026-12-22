@@ -46,10 +46,8 @@ const FULL_TOOL_SOURCES: [&str; 5] = [
 const GENERATED_HEADERS: [&str; 4] = ["IR", "Analysis", "CodeGen", "TargetParser"];
 /// Additional directories under `llvm/` whose `CMakeLists.txt` names generated
 /// files produced by full `llvm-tblgen` (`(source_under_llvm, output_under_generated)`).
-const GENERATED_TARGETS: [(&str, &str); 3] = [
+const GENERATED_TARGETS: [(&str, &str); 2] = [
     ("lib/Target/X86", "llvm/Target/X86"),
-    // PPC's and RISC-V's feature tables, which the JIT's target registry names.
-    ("lib/TargetParser", "llvm/TargetParser"),
     // OpenMP's directive declarations and implementations, which
     // OpenMPOpt.cpp includes (`OMP.h.inc`).
     ("include/llvm/Frontend/OpenMP", "llvm/Frontend/OpenMP"),
@@ -618,9 +616,11 @@ fn library_units(
     files.retain(|file| !SKIPPED.iter().any(|name| file.ends_with(name)));
     files.retain(|file| {
         let path = file.to_string_lossy();
-        // The image's LLVM has no AArch64 target; PPC and RISC-V parsers are
-        // reached by the JIT's target registry.
+        // The image's LLVM has no AArch64, PPC or RISC-V target, and their
+        // tables' inputs are not in the sparse checkout.
         !path.contains("/TargetParser/AArch64")
+            && !path.contains("/TargetParser/PPCTargetParser")
+            && !path.contains("/TargetParser/RISCV")
     });
     files.extend(UNITS.map(|name| library.join(name)));
     files.sort();
