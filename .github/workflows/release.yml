@@ -184,6 +184,15 @@ jobs:
           tar -C app -xf app/Setu.app.tar
           echo "SETU_APP=$PWD/app/Setu.app" >> "$GITHUB_ENV"
 
+      - name: Use Mesa's mirror when GitLab is down
+        run: |
+          # The pinned commit is what is fetched; git checks every object's
+          # hash, so a mirror serves the same code.
+          if ! git ls-remote https://gitlab.freedesktop.org/mesa/mesa.git HEAD >/dev/null 2>&1; then
+            git config --global url."https://github.com/AHMETBAYIR/mesa-mirror".insteadOf https://gitlab.freedesktop.org/mesa/mesa
+            echo "GitLab unreachable: fetching Mesa from its mirror"
+          fi
+
       - name: Fetch upstream sources
         run: cargo xtask gpu fetch
 
