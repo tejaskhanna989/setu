@@ -120,8 +120,15 @@ impl Sysroot {
         self.directory.join("lib/libc.a")
     }
 
-    /// Meson's description of the machine, with `.pc` files in `packages`.
-    pub fn machine_file(&self, toolchain: &Toolchain, packages: &Path) -> Result<String> {
+    /// Meson's description of the machine, with `.pc` files in `packages`
+    /// and the tools of `stubs` (a cross build takes `llvm-config` only from
+    /// here, never from PATH).
+    pub fn machine_file(
+        &self,
+        toolchain: &Toolchain,
+        packages: &Path,
+        stubs: &Path,
+    ) -> Result<String> {
         let list = |flags: &[String]| {
             flags
                 .iter()
@@ -167,6 +174,7 @@ impl Sysroot {
             symbols = slashed(&toolchain.symbols),
             linker = slashed(&toolchain.linker),
             pkg_config = super::toolchain::pkg_config()?,
+            llvm_config = slashed(&stubs.join("llvm-config")),
             compile = list(&self.compile),
             compile_cxx = list(&self.compile_cxx),
             link = list(&link),

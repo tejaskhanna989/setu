@@ -14,7 +14,7 @@ LLVM_SOURCE_INC="${SETU_LLVM_SOURCE_INC:-$REPO_ROOT/third_party/llvm/llvm/includ
 LLVM_GEN_INC="${SETU_LLVM_GEN_INC:-$REPO_ROOT/target/gpu/llvm/generated}"
 LLVM_PREFIX="${SETU_LLVM_PREFIX:-$REPO_ROOT/target/gpu/llvm}"
 
-COMPONENTS="bitwriter engine mcdisassembler core executionengine scalaropts transformutils instcombine native mcjit support binaryformat bitreader irreader analysis codegen mc mcaparser target targetparser x86 x86codegen x86desc x86info x86disassembler x86asmparser runtimedyld jitlink orcjit ipo passes"
+COMPONENTS="amdgpu bitwriter engine mcdisassembler core executionengine scalaropts transformutils instcombine native mcjit support binaryformat bitreader irreader analysis codegen mc mcaparser target targetparser x86 x86codegen x86desc x86info x86disassembler x86asmparser runtimedyld jitlink orcjit ipo passes"
 
 out=""
 append() {

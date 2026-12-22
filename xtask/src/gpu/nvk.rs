@@ -609,7 +609,8 @@ fn setup(
 ) -> Result<()> {
     let packages = directory.join("pkgconfig");
     let machine = directory.join("machine.ini");
-    let description = sysroot.machine_file(toolchain, &packages)?;
+    let (stubs, _, _) = paths(directory)?;
+    let description = sysroot.machine_file(toolchain, &packages, &stubs)?;
     let record = choice.record();
     if configured(directory, build, &sysroot.libc(), &description, &record) {
         return Ok(());
@@ -620,7 +621,6 @@ fn setup(
     // A configuration that fails leaves no record that it was made.
     let _ = fs::remove_file(directory.join(CONFIGURATION));
     fs::write(&machine, description)?;
-    let (stubs, _, _) = paths(directory)?;
     if stubs.is_dir() {
         fs::remove_dir_all(&stubs)?;
     }
