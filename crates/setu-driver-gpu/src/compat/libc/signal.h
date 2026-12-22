@@ -20,6 +20,21 @@ typedef struct {
 #define SIGTRAP 5
 #define SIGSEGV 11
 #define SIGSYS 31
+/* The number of signals: one past Linux's highest (64). */
+#define NSIG 65
+#define SA_SIGINFO 4
+/* What sigaction() installs; the handler is either form, in one union as
+   glibc declares it. */
+struct sigaction {
+	union {
+		void (*sa_handler)(int);
+		void (*sa_sigaction)(int, siginfo_t *, void *);
+	};
+	sigset_t sa_mask;
+	int sa_flags;
+	void (*sa_restorer)(void);
+};
+int sigaction(int signal, const struct sigaction *action, struct sigaction *old);
 #define SIG_BLOCK 0
 #define SIG_SETMASK 2
 int sigfillset(sigset_t *set);
