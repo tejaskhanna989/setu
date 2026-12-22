@@ -4,6 +4,9 @@
 // reads no profiles and parses no assembly. Each entry stands for a unit that
 // would pull in a file format or a code generator the compiler never runs.
 #include "llvm/TargetParser/Triple.h"
+#include "llvm/CodeGen/AssignmentTrackingAnalysis.h"
+#include "llvm/CodeGen/Passes.h"
+#include "llvm/ExecutionEngine/JITEventListener.h"
 #include "llvm/IR/Module.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Object/IRSymtab.h"
@@ -174,6 +177,22 @@ namespace llvm {
 bool debuginfoShouldUseDebugInstrRef(const Triple &)
 {
 	return false;
+}
+
+/* Pass registration for the passes the image never runs, and no GDB JIT
+ * interface for the one listener that would register modules with a
+ * debugger. */
+char AssignmentTrackingAnalysis::ID = 0;
+AnalysisKey DebugAssignmentTrackingAnalysis::Key;
+static char live_debug_values_id;
+char &LiveDebugValuesID = live_debug_values_id;
+
+void initializeAssignmentTrackingAnalysisPass(PassRegistry &) {}
+void initializeLiveDebugValuesLegacyPass(PassRegistry &) {}
+
+JITEventListener *JITEventListener::createGDBRegistrationListener()
+{
+	return nullptr;
 }
 } // namespace llvm
 

@@ -53,7 +53,7 @@ const GENERATED_TARGETS: [(&str, &str); 2] = [
     ("include/llvm/Frontend/OpenMP", "llvm/Frontend/OpenMP"),
 ];
 /// Every source file of these libraries, under `llvm/lib`.
-const AIR_LIBRARIES: [&str; 39] = [
+const AIR_LIBRARIES: [&str; 42] = [
     "Support",
     "Demangle",
     "BinaryFormat",
@@ -71,6 +71,9 @@ const AIR_LIBRARIES: [&str; 39] = [
     "TargetParser",
     // Mach-O object reading, which the JIT's object loader names.
     "TextAPI",
+    "CGData",
+    "IRReader",
+    "DebugInfo/DWARF",
     "MC",
     "MC/MCDisassembler",
     "MC/MCParser",
@@ -144,8 +147,6 @@ const LIBCXX: [&str; 23] = [
 const SKIPPED: [&str; 22] = [
     "Analysis/Analysis.cpp",
     "CodeGen/AssignmentTrackingAnalysis.cpp",
-    "Object/IRSymtab.cpp",
-    "Object/ModuleSymbolTable.cpp",
     "Object/RecordStreamer.cpp",
     "ProfileData/InstrProfCorrelator.cpp",
     "ProfileData/InstrProfReader.cpp",
