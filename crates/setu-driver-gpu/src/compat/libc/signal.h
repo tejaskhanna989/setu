@@ -5,6 +5,14 @@
 #include <sys/types.h>
 __BEGIN_DECLS
 typedef int sig_atomic_t;
+/* What a signal handler's second argument points at (POSIX). The fields
+   are the ones every architecture begins with; handlers here read none of
+   the union. */
+typedef struct {
+	int si_signo;
+	int si_errno;
+	int si_code;
+} siginfo_t;
 typedef struct {
 	unsigned long bits;
 } sigset_t;
