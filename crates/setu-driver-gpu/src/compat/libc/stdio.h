@@ -46,6 +46,11 @@ int fclose(FILE *file);
 size_t fread(void *buffer, size_t size, size_t count, FILE *file);
 size_t fwrite(const void *buffer, size_t size, size_t count, FILE *file);
 int fflush(FILE *file);
+/* setvbuf's modes (glibc's values). */
+#define _IOFBF 0
+#define _IOLBF 1
+#define _IONBF 2
+int setvbuf(FILE *file, char *buffer, int mode, size_t size);
 int fseek(FILE *file, long offset, int whence);
 long ftell(FILE *file);
 int ferror(FILE *file);

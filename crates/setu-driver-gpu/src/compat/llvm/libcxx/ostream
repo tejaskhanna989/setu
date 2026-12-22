@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+// The string and character inserters for `std::ostream`.
+//
+// libc++ declares and defines its character inserters only with
+// localization (`_LIBCPP_HAS_LOCALIZATION`), which Setu's libc++ turns
+// off; Mesa's C++ printers still write text to an `std::ostream`.
+#ifndef SETU_LLVM_OSTREAM
+#define SETU_LLVM_OSTREAM
+#include_next <ostream>
+#include <ios>
+#if defined(_LIBCPP_VERSION) && !_LIBCPP_HAS_LOCALIZATION
+#include <__ostream/basic_ostream.h>
+
+_LIBCPP_BEGIN_NAMESPACE_STD
+
+inline ostream &operator<<(ostream &stream, const char *text)
+{
+	size_t length = 0;
+	while (text[length] != '\0') {
+		++length;
+	}
+	return stream.write(text, length);
+}
+
+inline ostream &operator<<(ostream &stream, char character)
+{
+	return stream.put(character);
+}
+
+_LIBCPP_END_NAMESPACE_STD
+#endif
+#endif
