@@ -136,7 +136,7 @@ const LIBCXX: [&str; 23] = [
 /// The last two format debug output with `std::setw`, `std::setfill` and
 /// `std::hex`, which libc++ declares only with localization
 /// (`_LIBCPP_HAS_LOCALIZATION`), which Setu's libc++ turns off.
-const SKIPPED: [&str; 22] = [
+const SKIPPED: [&str; 23] = [
     "Analysis/Analysis.cpp",
     "CodeGen/AssignmentTrackingAnalysis.cpp",
     "Object/IRObjectFile.cpp",
@@ -159,6 +159,9 @@ const SKIPPED: [&str; 22] = [
     "Support/raw_socket_stream.cpp",
     "Transforms/Instrumentation/AddressSanitizer.cpp",
     "Transforms/IPO/MemProfContextDisambiguation.cpp",
+    // `compat/llvm/passes.cpp` gives LLVM's pass C API over only the passes
+    // the AIR compiler names; LLVM's own reaches every pass of every target.
+    "Passes/PassBuilderBindings.cpp",
 ];
 /// Setu's own, under `compat/llvm`.
 const SETU: [&str; 3] = ["passes", "runtime", "support"];

@@ -144,6 +144,13 @@ const LIBDRM_AMDGPU: Library = Library {
         "HAVE_VISIBILITY=1",
         "HAVE___BUILTIN_CLZLL=1",
         "AMDGPU_ASIC_ID_TABLE=\"/usr/share/libdrm/amdgpu.ids\"",
+        // Mesa's util/u_handle_table.c defines the same table functions, and
+        // an image holds both statically: libdrm's keep their own names.
+        "handle_table_init=libdrm_handle_table_init",
+        "handle_table_fini=libdrm_handle_table_fini",
+        "handle_table_set=libdrm_handle_table_set",
+        "handle_table_get=libdrm_handle_table_get",
+        "handle_table_remove=libdrm_handle_table_remove",
     ],
     // amdgpu's own `amdgpu_bo_list.c` and `amdgpu_object.c` name these
     // too. Nothing in Mesa calls them; any later caller reaches libdrm's.
