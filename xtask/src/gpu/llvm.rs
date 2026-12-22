@@ -133,7 +133,10 @@ const LIBCXX: [&str; 23] = [
 /// Units of [`LIBRARIES`] that bring what the image lacks: processes, signals
 /// and sockets, or object files through a profile's reader and the legacy
 /// passes through `Analysis.cpp`. `compat/llvm` has what nothing reaches of them.
-const SKIPPED: [&str; 20] = [
+/// The last two format debug output with `std::setw`, `std::setfill` and
+/// `std::hex`, which libc++ declares only with localization
+/// (`_LIBCPP_HAS_LOCALIZATION`), which Setu's libc++ turns off.
+const SKIPPED: [&str; 22] = [
     "Analysis/Analysis.cpp",
     "CodeGen/AssignmentTrackingAnalysis.cpp",
     "Object/IRObjectFile.cpp",
@@ -154,6 +157,8 @@ const SKIPPED: [&str; 20] = [
     "Support/Signals.cpp",
     "Support/raw_os_ostream.cpp",
     "Support/raw_socket_stream.cpp",
+    "Transforms/Instrumentation/AddressSanitizer.cpp",
+    "Transforms/IPO/MemProfContextDisambiguation.cpp",
 ];
 /// Setu's own, under `compat/llvm`.
 const SETU: [&str; 3] = ["passes", "runtime", "support"];
@@ -584,10 +589,6 @@ fn library_units(
     }
     flags.push(format!("-I{}", generated.join("llvm/Target/X86").display()));
     flags.push(format!("-I{}", llvm.join("lib/Target/X86").display()));
-    // Two sources use std::hex and std::setw without including <iomanip>,
-    // which libstdc++ includes anyway but the freestanding headers do not.
-    flags.push("-include".to_owned());
-    flags.push("iomanip".to_owned());
 
     let mut units = Vec::new();
     let library = llvm.join("lib");
