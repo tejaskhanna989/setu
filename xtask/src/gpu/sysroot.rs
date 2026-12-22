@@ -155,6 +155,7 @@ impl Sysroot {
              rust = ['rustc', '--target', '{RUST_TARGET}', '-C', 'link-arg={TARGET}', \
              '-C', 'link-arg=--ld-path={linker}']\n\
              pkg-config = '{pkg_config}'\n\
+             llvm-config = '{llvm_config}'\n\
              [built-in options]\n\
              c_args = [{compile}]\n\
              cpp_args = [{compile_cxx}]\n\
