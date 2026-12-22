@@ -141,7 +141,7 @@ const LIBCXX: [&str; 23] = [
 /// The last two format debug output with `std::setw`, `std::setfill` and
 /// `std::hex`, which libc++ declares only with localization
 /// (`_LIBCPP_HAS_LOCALIZATION`), which Setu's libc++ turns off.
-const SKIPPED: [&str; 23] = [
+const SKIPPED: [&str; 22] = [
     "Analysis/Analysis.cpp",
     "CodeGen/AssignmentTrackingAnalysis.cpp",
     "Object/IRSymtab.cpp",
