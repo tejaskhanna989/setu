@@ -53,7 +53,7 @@ const GENERATED_TARGETS: [(&str, &str); 2] = [
     ("include/llvm/Frontend/OpenMP", "llvm/Frontend/OpenMP"),
 ];
 /// Every source file of these libraries, under `llvm/lib`.
-const AIR_LIBRARIES: [&str; 38] = [
+const AIR_LIBRARIES: [&str; 39] = [
     "Support",
     "Demangle",
     "BinaryFormat",
@@ -69,6 +69,8 @@ const AIR_LIBRARIES: [&str; 38] = [
     "ProfileData",
     "Target",
     "TargetParser",
+    // Mach-O object reading, which the JIT's object loader names.
+    "TextAPI",
     "MC",
     "MC/MCDisassembler",
     "MC/MCParser",
@@ -103,7 +105,10 @@ const X86_SUBDIRS: [&str; 6] = [
     "Target/X86/TargetInfo",
 ];
 /// Extra single units under `llvm/lib`.
-const UNITS: [&str; 0] = [];
+const UNITS: [&str; 1] = [
+    // The ELF/Mips dyld target, whose vtable the dyld's target factory names.
+    "ExecutionEngine/RuntimeDyld/Targets/RuntimeDyldELFMips.cpp",
+];
 /// libc++'s out-of-line code, under `libcxx/src`.
 const LIBCXX: [&str; 23] = [
     "algorithm",
@@ -139,10 +144,8 @@ const LIBCXX: [&str; 23] = [
 const SKIPPED: [&str; 23] = [
     "Analysis/Analysis.cpp",
     "CodeGen/AssignmentTrackingAnalysis.cpp",
-    "Object/IRObjectFile.cpp",
     "Object/IRSymtab.cpp",
     "Object/ModuleSymbolTable.cpp",
-    "Object/OffloadBinary.cpp",
     "Object/RecordStreamer.cpp",
     "ProfileData/InstrProfCorrelator.cpp",
     "ProfileData/InstrProfReader.cpp",
@@ -155,6 +158,8 @@ const SKIPPED: [&str; 23] = [
     "Support/Mustache.cpp",
     "Support/Program.cpp",
     "Support/Signals.cpp",
+    // The GDB JIT interface, whose descriptor no debugger reads here.
+    "ExecutionEngine/GDBRegistrationListener.cpp",
     "Support/raw_os_ostream.cpp",
     "Support/raw_socket_stream.cpp",
     "Transforms/Instrumentation/AddressSanitizer.cpp",
@@ -611,9 +616,9 @@ fn library_units(
     files.retain(|file| !SKIPPED.iter().any(|name| file.ends_with(name)));
     files.retain(|file| {
         let path = file.to_string_lossy();
+        // The image's LLVM has no AArch64 target; PPC and RISC-V parsers are
+        // reached by the JIT's target registry.
         !path.contains("/TargetParser/AArch64")
-            && !path.contains("/TargetParser/PPCTargetParser")
-            && !path.contains("/TargetParser/RISCV")
     });
     files.extend(UNITS.map(|name| library.join(name)));
     files.sort();

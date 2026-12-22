@@ -3,19 +3,23 @@
 // the image has no signals, no processes and no difference of text from binary,
 // reads no profiles and parses no assembly. Each entry stands for a unit that
 // would pull in a file format or a code generator the compiler never runs.
+#include "llvm/ADT/Triple.h"
 #include "llvm/IR/Module.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Object/IRSymtab.h"
 #include "llvm/Object/ModuleSymbolTable.h"
 #include "llvm/ProfileData/InstrProfReader.h"
 #include "llvm/Support/CrashRecoveryContext.h"
+#include "llvm/Support/DynamicLibrary.h"
 #include "llvm/Support/Errc.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/FileSystem.h"
+#include "llvm/Support/Memory.h"
 #include "llvm/Support/Program.h"
 #include "llvm/Support/Signals.h"
 #include "llvm/TargetParser/RISCVTargetParser.h"
 #include <setu/host.h>
+#include <system_error>
 
 using namespace llvm;
 
@@ -126,3 +130,68 @@ unsigned RISCVVType::getSEWLMULRatio(unsigned, VLMUL)
 {
 	report_fatal_error("a RISC-V vector type in AIR");
 }
+
+/* The image loads no dynamic libraries: every symbol the JIT resolves is
+ * already linked into it, through `SearchForAddressOfSymbol` above. */
+namespace llvm::sys {
+char DynamicLibrary::Invalid;
+
+DynamicLibrary DynamicLibrary::getPermanentLibrary(const char *, std::string *error)
+{
+	if (error)
+		*error = "the image loads no dynamic libraries";
+	return DynamicLibrary();
+}
+
+void *DynamicLibrary::SearchForAddressOfSymbol(const char *)
+{
+	return nullptr;
+}
+} // namespace llvm::sys
+
+namespace llvm {
+/* The image keeps debug information in the old DBG_VALUE form: no debug
+ * location list is built for a JITed module it would describe. */
+bool debuginfoShouldUseDebugInstrRef(const Triple &)
+{
+	return false;
+}
+} // namespace llvm
+
+/* Executable memory for the JIT, from the image's heap. The firmware's pages
+ * are executable as it hands them out (no W^X split here), so a block needs no
+ * separate permission change, and x86 reads its instruction stream coherently. */
+namespace llvm::sys {
+namespace {
+constexpr std::size_t PAGE = 4096;
+}
+
+MemoryBlock Memory::allocateMappedMemory(std::size_t bytes, const MemoryBlock *,
+					 unsigned, std::error_code &error)
+{
+	error.clear();
+	if (bytes == 0)
+		return MemoryBlock();
+	std::size_t rounded = (bytes + PAGE - 1) & ~(PAGE - 1);
+	void *memory = aligned_alloc(PAGE, rounded);
+	if (!memory) {
+		error = std::make_error_code(std::errc::not_enough_memory);
+		return MemoryBlock();
+	}
+	return MemoryBlock(memory, rounded);
+}
+
+std::error_code Memory::releaseMappedMemory(MemoryBlock &block)
+{
+	free(block.base());
+	block = MemoryBlock();
+	return {};
+}
+
+std::error_code Memory::protectMappedMemory(const MemoryBlock &, unsigned)
+{
+	return {};
+}
+
+void Memory::InvalidateInstructionCache(const void *, std::size_t) {}
+} // namespace llvm::sys
