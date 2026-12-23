@@ -328,7 +328,7 @@ mod tests {
 
     /// A neighbour's address 32:31:30:b8:a7:10, in HCI order.
     const NEIGHBOUR: [u8; 6] = [0x10, 0xa7, 0xb8, 0x30, 0x31, 0x32];
-    const NAME: &[u8] = b"Garvits Mac";
+    const NAME: &[u8] = b"Tejass Mac";
     const KEY: [u8; 16] = [0x5a; 16];
 
     /// Whether `secret` is anywhere in what the capture holds of a packet.

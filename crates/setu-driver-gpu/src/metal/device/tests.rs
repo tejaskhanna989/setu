@@ -1394,7 +1394,7 @@ fn background_device() -> (
     (device, lock)
 }
 
-/// Garvit's first boot of 0.6.5 test 6: two pipelines stayed pending for
+/// Tejas's first boot of 0.6.5 test 6: two pipelines stayed pending for
 /// nine minutes, with no job left and their draws left out. One answered
 /// while its job ran and drawn with only as a variant is looked for by that
 /// draw, which then draws.

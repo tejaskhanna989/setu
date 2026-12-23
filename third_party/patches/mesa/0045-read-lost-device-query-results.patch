@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Garvit Surana <251430630+tejaskhanna989@users.noreply.github.com>
+From: Tejas Khanna <251430630+tejaskhanna989@users.noreply.github.com>
 Date: Fri, 27 Nov 2026 11:32:54 +0000
 Subject: [PATCH] anv: read a lost device's query results without waiting, so
  the timestamps a hung command buffer wrote before the reset say how far it

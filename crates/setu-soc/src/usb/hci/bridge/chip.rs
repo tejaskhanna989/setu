@@ -2,7 +2,7 @@
 //! controller with an RTL8852C's identity after its patch, as Linux
 //! `drivers/bluetooth/btrtl.c` and the Core specification describe one. The
 //! bitmap, feature pages and buffer sizes are typical values, not ones read
-//! from Garvit's chip (UNVERIFIED until a host check prints them). It
+//! from Tejas's chip (UNVERIFIED until a host check prints them). It
 //! answers every standard command it lists with its specified return
 //! lengths, records every command it is sent, and answers a vendor command,
 //! which the bridge must never send, Unknown HCI Command.

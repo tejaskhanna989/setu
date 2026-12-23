@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Garvit Surana <251430630+tejaskhanna989@users.noreply.github.com>
+From: Tejas Khanna <251430630+tejaskhanna989@users.noreply.github.com>
 Date: Mon, 23 Nov 2026 10:18:11 +0000
 Subject: [PATCH] fix(nouveau): a GPU that stopped answering for good is no
  longer read or written, and every timer wait ends at once on it or on a timer

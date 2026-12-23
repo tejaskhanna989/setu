@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Garvit Surana <251430630+tejaskhanna989@users.noreply.github.com>
+From: Tejas Khanna <251430630+tejaskhanna989@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 15:55:07 +0000
 Subject: [PATCH] fix(nouveau): bound a busy fence wait by the clock and look
  whether its GPU still answers each 10 ms of it, where a channel idle on a GPU

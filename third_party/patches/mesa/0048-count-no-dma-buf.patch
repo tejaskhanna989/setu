@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Garvit Surana <251430630+tejaskhanna989@users.noreply.github.com>
+From: Tejas Khanna <251430630+tejaskhanna989@users.noreply.github.com>
 Date: Fri, 11 Dec 2026 16:16:24 +0000
 Subject: [PATCH] anv: do not count an imported dma-buf in the heap, where
  guest memory an integrated GPU only reads filled it

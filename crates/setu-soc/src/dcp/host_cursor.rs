@@ -56,7 +56,7 @@
 //! the shape is known ([`image`]), at an edge too, so no placement's
 //! position is guessed. The guess took another of the positions a band
 //! along an edge holds whenever the guest's lag changed, and kept it at
-//! rest, so the pointer stood away from where a click landed (Garvit's
+//! rest, so the pointer stood away from where a click landed (Tejas's
 //! test6-n: the windows with placements at an edge had a `divergence_px` of
 //! 321 to 573 at most, those without 38 and 73).
 //!

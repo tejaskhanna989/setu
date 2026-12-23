@@ -10,7 +10,7 @@ fn fadt(revision: u8, profile: u8) -> Vec<u8> {
     table
 }
 
-/// Garvit's ASUS TUF A16 (FA608PP): its FADT's first 48 bytes as dumped,
+/// Tejas's ASUS TUF A16 (FA608PP): its FADT's first 48 bytes as dumped,
 /// revision 6 and profile 2 at byte 45, and a battery, a lid and an ELAN
 /// precision touchpad.
 const TUF_A16_FADT: [u8; 48] = [

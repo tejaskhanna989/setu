@@ -1,6 +1,6 @@
 use super::*;
 
-/// Garvit's ASUS TUF A16 (FA608PP) FADT as dumped (2026-11-18), with only
+/// Tejas's ASUS TUF A16 (FA608PP) FADT as dumped (2026-11-18), with only
 /// the fields this module reads: SCI_INT 9, SMI_CMD 0xb2, ACPI_ENABLE 0xa0,
 /// PM1a_CNT 0x804 and flags 0x23c5b5 (no HW_REDUCED_ACPI).
 fn tuf_a16() -> alloc::vec::Vec<u8> {

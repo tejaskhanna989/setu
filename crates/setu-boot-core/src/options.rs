@@ -1427,7 +1427,7 @@ impl System {
     }
 
     /// Whether the translation pack is preloaded in the background: only
-    /// with `--pack-preload on`. Off by default: on Garvit's 16 GB laptop the
+    /// with `--pack-preload on`. Off by default: on Tejas's 16 GB laptop the
     /// preload's memory shrank the code window (1280 to 1200 MiB) and raised
     /// re-installs (7-32% to 43-49% again), costing more than its lookups
     /// saved, since compile was 1-4% of PE time (boots 29-30, 2026-11-23).

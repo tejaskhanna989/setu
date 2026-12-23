@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Garvit Surana <251430630+tejaskhanna989@users.noreply.github.com>
+From: Tejas Khanna <251430630+tejaskhanna989@users.noreply.github.com>
 Date: Tue, 24 Nov 2026 18:31:07 +0000
 Subject: [PATCH] fix(i915): a kernel built with CONFIG_SETU takes a context's
  guc_id from the IDA before submission_state's lock, where the IDA's blocking

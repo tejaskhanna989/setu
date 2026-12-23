@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Garvit Surana <251430630+tejaskhanna989@users.noreply.github.com>
+From: Tejas Khanna <251430630+tejaskhanna989@users.noreply.github.com>
 Date: Tue, 8 Dec 2026 17:12:20 +0000
 Subject: [PATCH] fix(i915): a kernel built with CONFIG_SETU gives Ice Lake's
  render engine the 7.5 s preemption timeout Gen12's has and says when an

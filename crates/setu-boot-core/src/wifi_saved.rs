@@ -297,11 +297,11 @@ mod tests {
 
     #[test]
     fn each_line_saves_a_name_and_a_secret_in_order() {
-        let saved = parse(b"GarvitRoom_5G hunter2hunter2\r\nMom%27s%20phone pass%20word%2512\n");
+        let saved = parse(b"TejasRoom_5G hunter2hunter2\r\nMom%27s%20phone pass%20word%2512\n");
         assert_eq!(saved.unusable, 0);
         assert_eq!(
             saved_names(&saved),
-            [&b"GarvitRoom_5G"[..], &b"Mom's phone"[..]]
+            [&b"TejasRoom_5G"[..], &b"Mom's phone"[..]]
         );
         let Secret::Passphrase(phrase) = &saved.networks[1].secret else {
             panic!("passphrase expected");

@@ -819,7 +819,7 @@ fn rtl8852cu_names_btrtls_v2_image_then_its_v1_image_and_an_optional_config() {
         assert_eq!(report.before.firmware_images(), [image]);
     }
 }
-/// Garvit's TUF A16 RTL8852CE combo (0.6.2 boot log): stock 8852C Read
+/// Tejas's TUF A16 RTL8852CE combo (0.6.2 boot log): stock 8852C Read
 /// Local Version (no patch dropped) and RTL_CHIP_SUBVER
 /// reading 0xbeef (48879). btrtl_initialize uses that register only when
 /// it reads 0x8822 (btrtl.c:1089-1108) and identifies the chip by Read Local

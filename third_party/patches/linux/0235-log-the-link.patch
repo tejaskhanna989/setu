@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Garvit Surana <251430630+tejaskhanna989@users.noreply.github.com>
+From: Tejas Khanna <251430630+tejaskhanna989@users.noreply.github.com>
 Date: Tue, 24 Nov 2026 12:41:40 +0000
 Subject: [PATCH] feat(amdgpu): log the link masks the SMU's PCIe override is
  made from, what they give it, and each forced level's table values, argument
