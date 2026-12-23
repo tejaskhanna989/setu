@@ -970,7 +970,7 @@ mod tests {
             device,
             ..adapter(0x8086)
         };
-        let (mut i915, mut xe, mut fallback) = (0, 0, 0);
+        let (mut i915, mut xe, mut fallback, mut software) = (0, 0, 0, 0);
         for &(device, ..) in crate::i915::DEVICES {
             let adapter = with(device);
             match GpuStack::select(&adapter) {
@@ -983,13 +983,19 @@ mod tests {
                         fallback += 1;
                     }
                 }
-                Ok(stack) => {
+                Ok(stack) if core::ptr::eq(stack, &INTEL) => {
                     // Only a device i915 binds by force probe goes to xe.
-                    assert!(core::ptr::eq(stack, &INTEL), "{device:04x}");
                     assert!(
                         crate::i915::platform(device).unwrap().forced,
                         "{device:04x}"
                     );
+                }
+                // i915 binds it, ANV opens none of it and xe holds none:
+                // the software stack draws on the CPU.
+                Ok(stack) => {
+                    assert!(core::ptr::eq(stack, &INTEL_SOFTWARE), "{device:04x}");
+                    assert!(crate::i915::platform(device).is_some(), "{device:04x}");
+                    software += 1;
                 }
                 // Every Intel GPU no driver is handed has the one answer.
                 Err(why) => assert_eq!(why, adapter.unavailable_reason(), "{device:04x}"),
@@ -1014,6 +1020,9 @@ mod tests {
         // and DG2 (105), each of which xe takes if i915's probe fails; xe:
         // Lunar Lake, Battlemage, Panther Lake, Wildcat Lake and ATS-M.
         assert_eq!((i915, fallback, xe), (223, 105, 33));
+        // Haswell to Bay Trail and the other GPUs no hardware Vulkan driver
+        // opens draw on the CPU.
+        assert!(software > 0);
         for (device, driver) in [
             (0x1916, "i915"),
             (0x8a56, "i915"),
@@ -1044,14 +1053,28 @@ mod tests {
         #[cfg(feature = "metal")]
         assert!(INTEL_I915.metal.is_some());
         // Broadwell, Haswell, i830, the IDs Mesa leaves out and Nova Lake,
-        // which xe names no GuC image for, are no driver's.
+        // which xe names no GuC image for: i915's table holds them, so the
+        // software stack takes them; one it does not hold has no driver.
         for device in [0x1616, 0x0416, 0x3577, 0x8a70, 0x4c80, 0xd750] {
             let adapter = with(device);
-            assert_eq!(
-                GpuStack::select(&adapter).err(),
-                Some(adapter.unavailable_reason()),
-                "{device:04x}"
-            );
+            match GpuStack::select(&adapter) {
+                Ok(stack) => assert!(core::ptr::eq(stack, &INTEL_SOFTWARE), "{device:04x}"),
+                Err(why) => assert_eq!(why, adapter.unavailable_reason(), "{device:04x}"),
+            }
+        }
+    }
+
+    /// Whether `stack` is Intel's software fallback, the one stack that
+    /// shares its kernel driver with another.
+    fn software_fallback(stack: &GpuStack) -> bool {
+        #[cfg(feature = "i915-port")]
+        {
+            core::ptr::eq(stack, &INTEL_SOFTWARE)
+        }
+        #[cfg(not(feature = "i915-port"))]
+        {
+            let _ = stack;
+            false
         }
     }
 
@@ -1059,9 +1082,11 @@ mod tests {
     fn each_driver_has_one_stack_and_a_usable_dma_mask() {
         for (index, stack) in STACKS.iter().enumerate() {
             assert!(
-                STACKS[..index]
-                    .iter()
-                    .all(|other| other.kernel.driver != stack.kernel.driver)
+                STACKS[..index].iter().all(|other| {
+                    other.kernel.driver != stack.kernel.driver
+                        || software_fallback(other)
+                        || software_fallback(stack)
+                })
             );
             let adapter = adapter(stack.vendor.pci_id());
             let bits = (stack.kernel.dma_bits)(&adapter);

@@ -376,7 +376,20 @@ fn every_intel_gpu_the_stacks_are_handed_has_a_market_name() {
             class: [3, 0, 0],
             revision: 0,
         };
-        if GpuStack::select(&adapter).is_ok() {
+        // The software fallback takes the GPUs no hardware driver opens,
+        // whose old chips the database has no product name for.
+        let software = |stack: &crate::stack::GpuStack| {
+            #[cfg(feature = "i915-port")]
+            {
+                core::ptr::eq(stack, &crate::stack::INTEL_SOFTWARE)
+            }
+            #[cfg(not(feature = "i915-port"))]
+            {
+                let _ = stack;
+                false
+            }
+        };
+        if GpuStack::select(&adapter).is_ok_and(|stack| !software(stack)) {
             walk.check(device, 0);
             // Intel sells some processors' graphics as Intel Graphics alone.
             generic += usize::from(
