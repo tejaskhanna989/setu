@@ -92,22 +92,6 @@ void CrashRecoveryContext::HandleExit(int)
 	setu_libc_fatal("LLVM exited");
 }
 
-/* AIR has no inline assembly; a module that did would need a target's parser. */
-void ModuleSymbolTable::CollectAsmSymvers(const Module &module,
-					  function_ref<void(StringRef, StringRef)>)
-{
-	if (!module.getModuleInlineAsm().empty())
-		report_fatal_error("module assembly in AIR");
-}
-
-/* The bitcode writer's symbol table serves linkers of bitcode files, and LLVM
- * writes a module without one when this declines. */
-Error irsymtab::build(ArrayRef<Module *>, SmallVector<char, 0> &, StringTableBuilder &,
-		      BumpPtrAllocator &)
-{
-	return createStringError(errc::not_supported, "the image writes no symbol tables");
-}
-
 /* The writer asks this only of a module with assembly. */
 #if !LLVM_HAS_X86_TARGET
 const Target *TargetRegistry::lookupTarget(const Triple &, std::string &error)
