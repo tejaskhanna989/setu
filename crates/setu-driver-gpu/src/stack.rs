@@ -1086,13 +1086,11 @@ mod tests {
     #[test]
     fn each_driver_has_one_stack_and_a_usable_dma_mask() {
         for (index, stack) in STACKS.iter().enumerate() {
-            assert!(
-                STACKS[..index].iter().all(|other| {
-                    other.kernel.driver != stack.kernel.driver
-                        || software_fallback(other)
-                        || software_fallback(stack)
-                })
-            );
+            assert!(STACKS[..index].iter().all(|other| {
+                other.kernel.driver != stack.kernel.driver
+                    || software_fallback(other)
+                    || software_fallback(stack)
+            }));
             let adapter = adapter(stack.vendor.pci_id());
             let bits = (stack.kernel.dma_bits)(&adapter);
             assert!((32..=64).contains(&bits));

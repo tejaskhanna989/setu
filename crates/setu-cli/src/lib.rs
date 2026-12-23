@@ -108,7 +108,6 @@ enum Action {
     Contributing,
     Notice,
     Disclaimer,
-    Report { on: bool, off: bool },
     Setup(setup::Request),
 }
 
@@ -148,7 +147,6 @@ impl Cli {
             Some(CliCommand::Contributing) => Ok(Action::Contributing),
             Some(CliCommand::Notice) => Ok(Action::Notice),
             Some(CliCommand::Disclaimer) => Ok(Action::Disclaimer),
-            Some(CliCommand::Report { on, off }) => Ok(Action::Report { on, off }),
             Some(CliCommand::Setup(command)) => Ok(Action::Setup(command.request(global)?)),
             None => Ok(Action::Setup(setup::Request::home(global))),
         }
