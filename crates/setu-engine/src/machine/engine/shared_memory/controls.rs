@@ -57,21 +57,29 @@ impl Controls {
     ) -> Result<Self, MemoryStatus> {
         // The checked lane does not claim debug stepping,
         // DIT recipes, CPA, MTE or scalable state through a copied control bit.
-        if cpu.pstate.il
-            || cpu.pstate.ss
-            || cpu.pstate.dit
-            || cpu.pstate.pacm
-            || crate::machine::debug::watching(cpu)
-            || crate::machine::debug::enabled(cpu)
-                && cpu.field(SystemRegister::MDSCR_EL1, 0, 1) != 0
-        {
-            return Err(MemoryStatus::Unsupported);
+        if cpu.pstate.il {
+            return Err(MemoryStatus::Translation);
+        }
+        if cpu.pstate.ss {
+            return Err(MemoryStatus::Permission);
+        }
+        if cpu.pstate.dit {
+            return Err(MemoryStatus::Alignment);
+        }
+        if cpu.pstate.pacm {
+            return Err(MemoryStatus::TagCheck);
+        }
+        if crate::machine::debug::watching(cpu) {
+            return Err(MemoryStatus::Domain);
+        }
+        if crate::machine::debug::enabled(cpu) && cpu.field(SystemRegister::MDSCR_EL1, 0, 1) != 0 {
+            return Err(MemoryStatus::StackAlignment);
         }
         if IDENTIFICATION_PAIRS
             .iter()
             .any(|(_, register)| missing.contains(register))
         {
-            return Err(MemoryStatus::StackAlignment);
+            return Err(MemoryStatus::Unsupported);
         }
         let ids = IDENTIFICATION_PAIRS.map(|(_, register)| cpu.read(register));
         let translation = cpu.controls(cpu.regime());
