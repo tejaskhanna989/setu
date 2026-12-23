@@ -13,31 +13,41 @@
 use alloc::vec::Vec;
 use setu_loader::host_firmware::bundle::NvidiaNotice;
 
-/// Said on a PC with no NVIDIA graphics card: the install itself draws
+/// Said on a PC with no graphics card Setu drives: the install itself draws
 /// through no GPU and would finish, and the installed macOS then could not
 /// start.
-pub const NO_NVIDIA_GPU: &str = "No NVIDIA graphics card found: macOS can be installed, but it \
-    starts only with a GeForce GTX 16 or RTX 20, 30, 40 or 50 series card.";
+pub const NO_NVIDIA_GPU: &str = concat!(
+    "No graphics card Setu drives found: macOS can be installed, but it starts only with ",
+    "an NVIDIA GeForce GTX 16 or RTX 20, 30, 40 or 50 series card, an AMD Radeon RX 6000 or \
+     7000, or Intel graphics from the 6th generation Core processors on."
+);
 
 /// Said on a PC whose NVIDIA cards are all of chips Setu has no driver
 /// for, older or newer than the series it names.
-pub const NO_DRIVEN_NVIDIA_GPU: &str = "The NVIDIA graphics card here is not one Setu drives: \
-    macOS can be installed, but it starts only with a GeForce GTX 16 or RTX 20, 30, 40 or 50 \
-    series card.";
+pub const NO_DRIVEN_NVIDIA_GPU: &str = concat!(
+    "The NVIDIA graphics card here is not one Setu drives: macOS can be installed, but it \
+     starts only with ",
+    "an NVIDIA GeForce GTX 16 or RTX 20, 30, 40 or 50 series card, an AMD Radeon RX 6000 or \
+     7000, or Intel graphics from the 6th generation Core processors on."
+);
 
 /// Said when no NVIDIA card Setu drives answers yet but a PCI port shows
 /// nothing below it: a card the firmware left powered off there, as on some
 /// laptops, answers only after Setu powers the port on.
-pub const NO_NVIDIA_GPU_YET: &str = "No NVIDIA graphics card Setu drives found yet: a card the \
-    PC keeps powered off, as some laptops do, is found only after Setu has started. macOS can \
-    be installed, but it starts only with a GeForce GTX 16 or RTX 20, 30, 40 or 50 series card.";
+pub const NO_NVIDIA_GPU_YET: &str = concat!(
+    "No NVIDIA graphics card Setu drives found yet: a card the PC keeps powered off, as some \
+     laptops do, is found only after Setu has started. macOS can be installed, but it starts \
+     only with ",
+    "an NVIDIA GeForce GTX 16 or RTX 20, 30, 40 or 50 series card, an AMD Radeon RX 6000 or \
+     7000, or Intel graphics from the 6th generation Core processors on."
+);
 
 /// The page's title.
 pub const TITLE: &str = "Install macOS on this PC?";
 
 /// The page's question, under the reason.
 pub const ASK: &str = "Installing takes an hour or more. Choose Install anyway only if you \
-    know this PC has one of those cards.";
+    know this PC has one of those graphics cards.";
 
 /// The words for the firmware census's `notice`; none when a card Setu
 /// drives answers.
