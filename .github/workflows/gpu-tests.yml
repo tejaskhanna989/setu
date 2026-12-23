@@ -1,0 +1,107 @@
+# The GPU crates' unit tests, with the Intel stacks the EFI builds, run on a
+# runner: the driver tables come from the upstream sources, which only a
+# fetch provides, and the Mesa C build needs Clang 21.
+name: gpu-tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gpu-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install Clang 21 and the GPU host tools
+        run: |
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/trusted.gpg.d/apt.llvm.org.asc >/dev/null
+          echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" | sudo tee /etc/apt/sources.list.d/llvm-21.list
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            clang-21 lld-21 llvm-21 llvm-21-dev libclang-21-dev libclang-cpp21-dev \
+            glslang-tools ninja-build
+          echo /usr/lib/llvm-21/bin >> "$GITHUB_PATH"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rustup/toolchains
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-gpu-tests-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: cargo-gpu-tests-${{ hashFiles('rust-toolchain.toml') }}-
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install
+          rustc --version
+          clang --version | head -1
+
+      - name: Cache keys
+        id: keys
+        run: |
+          pins="$(git ls-tree HEAD third_party | sha256sum | cut -c1-16)"
+          llvm="$(clang --version | head -1)"
+          tools="$(printf '%s\n%s\n%s\n' "$llvm" "$(rustc --version)" "$(glslangValidator --version | head -1)" | sha256sum | cut -c1-16)"
+          echo "nvk=$pins-$tools" >> "$GITHUB_OUTPUT"
+          echo "llvm=$(echo "$llvm" | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          echo "image=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: .tools/gpu
+          key: gpu-tools-${{ steps.keys.outputs.image }}-${{ hashFiles('xtask/src/gpu/toolchain.rs') }}
+
+      - uses: actions/cache@v4
+        id: spirv
+        with:
+          path: .tools/spirv
+          key: spirv-${{ steps.keys.outputs.image }}-${{ steps.keys.outputs.llvm }}-${{ hashFiles('.github/spirv.sh') }}
+
+      - name: SPIR-V libraries
+        run: |
+          if [[ "${{ steps.spirv.outputs.cache-hit }}" != true ]]; then
+            bash .github/spirv.sh .tools/spirv
+          fi
+          echo "PKG_CONFIG_PATH=$PWD/.tools/spirv/lib/pkgconfig" >> "$GITHUB_ENV"
+
+      - uses: actions/cache@v4
+        id: nvk
+        with:
+          path: target/gpu
+          key: nvk-${{ steps.keys.outputs.nvk }}-${{ hashFiles('xtask/src/gpu/**', 'crates/setu-driver-gpu/**', 'crates/setu-mesa/**', 'third_party/patches/**', 'third_party/*.sparse', '.github/spirv.sh', 'rust-toolchain.toml') }}
+
+      - name: Use Mesa's mirror when GitLab is down
+        run: |
+          if ! git ls-remote https://gitlab.freedesktop.org/mesa/mesa.git HEAD >/dev/null 2>&1; then
+            git config --global url."https://github.com/AHMETBAYIR/mesa-mirror".insteadOf https://gitlab.freedesktop.org/mesa/mesa
+            echo "GitLab unreachable: fetching Mesa from its mirror"
+          fi
+
+      - name: Fetch upstream sources
+        run: cargo xtask gpu fetch
+
+      # The Intel stacks' tables and the software stack's selection are what
+      # the hardware tests read; the Metal device's host tests need the C
+      # build, which needs the Mesa sources fetched above.
+      - name: Test the GPU driver
+        run: cargo test --locked -p setu-driver-gpu --lib --features i915-port,xe-port,metal -- --test-threads=2
