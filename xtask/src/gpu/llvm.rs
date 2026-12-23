@@ -53,7 +53,7 @@ const GENERATED_TARGETS: [(&str, &str); 2] = [
     ("include/llvm/Frontend/OpenMP", "llvm/Frontend/OpenMP"),
 ];
 /// Every source file of these libraries, under `llvm/lib`.
-const AIR_LIBRARIES: [&str; 42] = [
+const AIR_LIBRARIES: [&str; 44] = [
     "Support",
     "Demangle",
     "BinaryFormat",
@@ -74,6 +74,8 @@ const AIR_LIBRARIES: [&str; 42] = [
     "CGData",
     "IRReader",
     "DebugInfo/DWARF",
+    "DebugInfo/DWARF/LowLevel",
+    "AsmParser",
     "MC",
     "MC/MCDisassembler",
     "MC/MCParser",
@@ -144,10 +146,9 @@ const LIBCXX: [&str; 23] = [
 /// The last two format debug output with `std::setw`, `std::setfill` and
 /// `std::hex`, which libc++ declares only with localization
 /// (`_LIBCPP_HAS_LOCALIZATION`), which Setu's libc++ turns off.
-const SKIPPED: [&str; 20] = [
+const SKIPPED: [&str; 19] = [
     "Analysis/Analysis.cpp",
     "CodeGen/AssignmentTrackingAnalysis.cpp",
-    "Object/RecordStreamer.cpp",
     "ProfileData/InstrProfCorrelator.cpp",
     "ProfileData/InstrProfReader.cpp",
     "Support/CachePruning.cpp",
