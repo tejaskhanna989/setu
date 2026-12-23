@@ -138,6 +138,11 @@ pub const GUEST_FLOOR: u64 = 3 * GIB;
 /// (WindowServer, MenuBarAgent and the Language Chooser up), its crashes the
 /// GPU's, not memory pressure.
 pub const GUEST_LEAST: u64 = 2816 * MIB;
+/// The least guest a host short even of [`GUEST_LEAST`] is planned with,
+/// where it would otherwise be refused: a virtual machine's firmware can
+/// leave only about 3 GB of RAM usable, and the boot is tried there rather
+/// than refused. macOS may not reach its desktop with so little.
+pub const GUEST_MINIMUM: u64 = 2 * GIB;
 /// The integrated GPU's bound on Linux's pages ([`page_bound`]) under which
 /// a host takes the guest down to [`GUEST_LEAST`] for it: the 8 GB i5-10400
 /// above held its 522-616 MiB nearly full, and WindowServer died 10 times.
@@ -927,7 +932,8 @@ impl HeapRule {
 /// The guest keeps [`GUEST_FLOOR`] where the host has it; a host that would
 /// otherwise be refused, or leave an integrated GPU's bound under
 /// [`GPU_STARVED`], takes the guest down to [`GUEST_LEAST`] where that does
-/// better. A guest share under [`GUEST_LEAST`] is a [`Shortfall`].
+/// better. A guest share under [`GUEST_LEAST`] is a [`Shortfall`], unless
+/// even that does not fit, where the guest goes down to [`GUEST_MINIMUM`].
 pub fn sizes(free: u64, cores: usize, runners: usize, gpu: impl Into<GpuPlan>) -> Result<Sizes> {
     let gpu = gpu.into();
     let full = plan(free, cores, runners, gpu, GUEST_FLOOR)?;
@@ -946,6 +952,11 @@ pub fn sizes(free: u64, cores: usize, runners: usize, gpu: impl Into<GpuPlan>) -
         (_, Some(least)) => return Ok(least),
         (Some(full), None) => return Ok(full),
         (None, None) => {}
+    }
+    // A host the guest floor does not fit either is still planned, with the
+    // least guest, rather than refused.
+    if let Some(least) = plan(free, cores, runners, gpu, GUEST_MINIMUM)? {
+        return Ok(least);
     }
     let mut needed = free.next_multiple_of(NEEDED_STEP);
     while plan(needed, cores, runners, gpu, GUEST_LEAST)?.is_none() {
