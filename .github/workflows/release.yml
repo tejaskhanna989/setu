@@ -269,6 +269,8 @@ jobs:
 
   cli:
     needs: [version, efi]
+    # The EFI job runs on a manual run too; build the command from it.
+    if: always() && needs.efi.result == 'success'
     strategy:
       fail-fast: false
       matrix:
