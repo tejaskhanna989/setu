@@ -71,7 +71,7 @@ impl Controls {
             .iter()
             .any(|(_, register)| missing.contains(register))
         {
-            return Err(MemoryStatus::Unsupported);
+            return Err(MemoryStatus::StackAlignment);
         }
         let ids = IDENTIFICATION_PAIRS.map(|(_, register)| cpu.read(register));
         let translation = cpu.controls(cpu.regime());
@@ -90,7 +90,7 @@ impl Controls {
                 }
                 != 0
         {
-            return Err(MemoryStatus::Unsupported);
+            return Err(MemoryStatus::Translation);
         }
         let check_sp = translation.sctlr
             & if requester.el == 0 {

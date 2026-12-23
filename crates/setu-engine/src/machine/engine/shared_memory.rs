@@ -390,8 +390,7 @@ impl<H: Host, D: Devices> Machine<H, D> {
             if cpu.canonical_memory.is_some() || cpu.monitor.is_some() {
                 return Err(MemoryStatus::TagCheck);
             }
-            let controls = Controls::capture(cpu, self.profile.name, &self.profile_missing)
-                .map_err(|_| MemoryStatus::InvalidRequest)?;
+            let controls = Controls::capture(cpu, self.profile.name, &self.profile_missing)?;
             let mut memory = ram.domain().thread(Policy::new(controls, Arc::clone(&ram)));
             let event = events
                 .register(cpu.event, None)
