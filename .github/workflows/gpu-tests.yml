@@ -36,7 +36,7 @@ jobs:
           echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" | sudo tee /etc/apt/sources.list.d/llvm-21.list
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
-            clang-21 lld-21 llvm-21 llvm-21-dev libclang-21-dev libclang-cpp21-dev \
+            clang-21 lld-21 llvm-21 llvm-21-dev libclang-21-dev libclang-cpp21-dev libclang-rt-21-dev \
             glslang-tools ninja-build
           echo /usr/lib/llvm-21/bin >> "$GITHUB_PATH"
 
