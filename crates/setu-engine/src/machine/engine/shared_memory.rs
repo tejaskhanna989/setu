@@ -354,10 +354,10 @@ impl<H: Host, D: Devices> Machine<H, D> {
             self.peers.get(self.current),
             Some(super::processors::Peer::Running)
         ) {
-            return Err(MemoryStatus::Unsupported);
+            return Err(MemoryStatus::InvalidRequest);
         }
         if ram.reservation_granule() != crate::machine::cpu::RESERVATION_GRANULE {
-            return Err(MemoryStatus::Unsupported);
+            return Err(MemoryStatus::Alignment);
         }
         if let Some(publication) = &self.native_publication {
             let members: Vec<_> = self
@@ -373,7 +373,7 @@ impl<H: Host, D: Devices> Machine<H, D> {
             } else {
                 publication.require_stopped(self.peers.len(), &members)
             }
-            .map_err(|_| MemoryStatus::Unsupported)?;
+            .map_err(|_| MemoryStatus::Permission)?;
         }
         let mut prepared = Vec::with_capacity(self.peers.len());
         for (pe, peer) in self.peers.iter().enumerate() {
@@ -385,12 +385,13 @@ impl<H: Host, D: Devices> Machine<H, D> {
                 }
                 super::processors::Peer::Parked(parked) if parked.native_ready() => parked.cpu(),
                 super::processors::Peer::Off if active_only => continue,
-                _ => return Err(MemoryStatus::Unsupported),
+                _ => return Err(MemoryStatus::Translation),
             };
             if cpu.canonical_memory.is_some() || cpu.monitor.is_some() {
-                return Err(MemoryStatus::Unsupported);
+                return Err(MemoryStatus::TagCheck);
             }
-            let controls = Controls::capture(cpu, self.profile.name, &self.profile_missing)?;
+            let controls = Controls::capture(cpu, self.profile.name, &self.profile_missing)
+                .map_err(|_| MemoryStatus::InvalidRequest)?;
             let mut memory = ram.domain().thread(Policy::new(controls, Arc::clone(&ram)));
             let event = events
                 .register(cpu.event, None)
