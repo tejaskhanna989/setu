@@ -282,7 +282,7 @@ impl Io for Model {
                         payload = vec![0; 36];
                         payload[1] = 0x80;
                         payload[4] = 31;
-                        payload[8..16].copy_from_slice(b"SETU   ");
+                        payload[8..16].copy_from_slice(b"SETU    ");
                         payload[16..32].copy_from_slice(b"MULTI LUN MODEL ");
                     }
                     op if u.attention && !matches!(op, 0x12 | 0x03) => {

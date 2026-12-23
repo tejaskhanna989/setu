@@ -444,7 +444,7 @@ pub(crate) fn table(signature: &[u8; 4], length: usize, revision: u8) -> Vec<u8>
     bytes[..4].copy_from_slice(signature);
     bytes[4..8].copy_from_slice(&(length as u32).to_le_bytes());
     bytes[8] = revision;
-    bytes[10..16].copy_from_slice(b"SETU ");
+    bytes[10..16].copy_from_slice(b"SETU  ");
     bytes[16..24].copy_from_slice(b"AMLTEST ");
     bytes
 }
@@ -456,7 +456,7 @@ pub(crate) fn fixture_tables(dsdt: Vec<u8>, extra: Vec<Vec<u8>>) -> (Services, A
     let counts = Arc::new(Counts::default());
     let mut rsdp = vec![0; 36];
     rsdp[..8].copy_from_slice(b"RSD PTR ");
-    rsdp[9..15].copy_from_slice(b"SETU ");
+    rsdp[9..15].copy_from_slice(b"SETU  ");
     rsdp[15] = 2;
     rsdp[20..24].copy_from_slice(&36u32.to_le_bytes());
     rsdp[24..32].copy_from_slice(&0x2000u64.to_le_bytes());

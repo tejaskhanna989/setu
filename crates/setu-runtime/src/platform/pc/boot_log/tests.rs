@@ -1109,7 +1109,7 @@ fn a_boot_s_marker_carries_its_note_and_its_record_is_read_with_it() {
     );
     // Another boot's number with a note does not pass for this one's.
     let at = SMALL.record_at(1) as usize;
-    disk.disk.bytes[at..at + 24].copy_from_slice(b"=== SETU BOOT 10 === ");
+    disk.disk.bytes[at..at + 24].copy_from_slice(b"=== SETU BOOT 10 ===   ");
     assert!(disk.log().unwrap().starts.is_empty());
 }
 
