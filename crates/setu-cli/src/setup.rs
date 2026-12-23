@@ -1265,13 +1265,7 @@ impl Request {
             MACOS_UPDATE_NOT_READY
         );
         match action {
-            Action::Create => {
-                let (dry_run, text) = (self.dry_run, self.create(environment)?);
-                if !dry_run {
-                    crate::report::note(None);
-                }
-                return Ok(text);
-            }
+            Action::Create => return self.create(environment),
             Action::Status => return doctor::status(environment, &self.usb, self.full),
             Action::Uninstall => return uninstall(environment, &self.usb, self.dry_run),
             _ => {}
@@ -1380,9 +1374,6 @@ impl Request {
                 }
                 if !dry_run {
                     doctor::end_device_skips(&esp, "setu update")?;
-                    let log = fs::read(esp.join(crate::efi::BOOT_LOG)).ok();
-                    let log = log.and_then(|region| setu_runtime::pc::boot_log::read(&region).ok());
-                    crate::report::note(log.map(|log| log.stream));
                 }
                 Ok(text)
             }

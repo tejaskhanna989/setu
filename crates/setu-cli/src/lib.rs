@@ -13,7 +13,6 @@ pub mod efi;
 pub use setu_gpu_maintenance as gpu;
 mod net;
 mod progress;
-mod report;
 pub mod restore;
 mod setup;
 
@@ -97,15 +96,6 @@ enum CliCommand {
     /// Display the project DISCLAIMER
     #[command(hide = true)]
     Disclaimer,
-    /// See the last speed report sent, and turn them on or off
-    Report {
-        /// Send speed reports
-        #[arg(long, conflicts_with = "off")]
-        on: bool,
-        /// Send no speed reports
-        #[arg(long)]
-        off: bool,
-    },
     #[command(flatten)]
     Setup(setup::Command),
 }
@@ -216,12 +206,8 @@ pub fn main() -> ExitCode {
             print!("{DISCLAIMER}");
             return ExitCode::SUCCESS;
         }
-        Action::Report { on, off } => report::command(on, off),
         Action::Setup(request) => request.run(),
     };
-    if result.is_ok() {
-        report::after_command();
-    }
     let code = match result {
         Ok(()) => ExitCode::SUCCESS,
         // The report named what is due.
