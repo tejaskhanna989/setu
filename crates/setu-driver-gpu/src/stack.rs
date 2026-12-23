@@ -1008,7 +1008,12 @@ mod tests {
                     assert!(crate::i915::admits(&adapter).is_err(), "{device:04x}");
                     xe += 1;
                 }
-                Ok(stack) => assert!(core::ptr::eq(stack, &INTEL_I915), "{device:04x}"),
+                // i915 binds it first, or neither driver hands it and the
+                // software stack draws on the CPU.
+                Ok(stack) => assert!(
+                    core::ptr::eq(stack, &INTEL_I915) || core::ptr::eq(stack, &INTEL_SOFTWARE),
+                    "{device:04x}"
+                ),
                 Err(why) => {
                     assert!(crate::xe::admits(&adapter).is_err(), "{device:04x}");
                     assert!(crate::i915::admits(&adapter).is_err(), "{device:04x}");

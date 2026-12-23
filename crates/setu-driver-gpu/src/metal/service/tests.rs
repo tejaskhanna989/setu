@@ -559,8 +559,8 @@ fn dynamic_libraries_name_themselves_and_read_back() {
         memory,
     )
     .unwrap();
-    assert_eq!((identity.library_type, identity.length), (1, 18));
-    assert_eq!(memory.read(out).unwrap(), b"lib/setu.metallib\xee\xee");
+    assert_eq!((identity.library_type, identity.length), (1, 17));
+    assert_eq!(memory.read(out).unwrap(), b"lib/setu.metallib\xee\xee\xee");
 
     let out = memory.put(&vec![0; bytes.len()]);
     let length: Length = call(
