@@ -313,9 +313,11 @@ pub(crate) unsafe fn prepare_with_locks<'host, D: Devices>(
         .install_shared_memory_for_active_processors(ram, &EventDomain::new())
         .map_err(|status| {
             let code = status as u32;
+            let detail = machine.native_controls_diagnostic();
             refuse!(
-                "cold source controls/canonical CPU ownership refused before entry: code {code}",
-                code = %code
+                "cold source controls/canonical CPU ownership refused before entry: code {code} {detail}",
+                code = %code,
+                detail = %detail
             )
         })?;
     // Initial handoff bindings must settle before any physical worker owner

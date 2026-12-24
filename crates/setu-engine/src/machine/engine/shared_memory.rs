@@ -321,6 +321,11 @@ impl<H: Host, D: Devices> Machine<H, D> {
         Ok(())
     }
 
+    /// One-line state report for a refused cold controls capture.
+    pub fn native_controls_diagnostic(&self) -> alloc::string::String {
+        controls::diagnostic(&self.cpu, self.profile.name, &self.profile_missing)
+    }
+
     /// Move every active PE's monitor/event permission into its Cpu.
     /// Before worker binding, exclusive Machine ownership excludes native loans;
     /// afterwards the complete roster must be recovered/invalidated and held in

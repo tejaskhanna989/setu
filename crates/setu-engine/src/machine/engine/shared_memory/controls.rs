@@ -49,6 +49,62 @@ pub(super) struct Controls {
     missing: Arc<[SystemRegister]>,
     identity: Arc<str>,
 }
+/// Boot-stop diagnostics for a refused controls capture: every condition
+/// `capture` checks, the missing identification registers and the snapshot,
+/// in one line so a single boot names what refused.
+pub(super) fn diagnostic(
+    cpu: &Cpu,
+    name: &'static str,
+    missing: &[SystemRegister],
+) -> alloc::string::String {
+    use core::fmt::Write;
+    let mut out = alloc::string::String::new();
+    let _ = write!(
+        &mut out,
+        "il={} ss={} dit={} pacm={} el={} daif={:#x} watching={} enabled={} mdscr={:#x}",
+        cpu.pstate.il,
+        cpu.pstate.ss,
+        cpu.pstate.dit,
+        cpu.pstate.pacm,
+        cpu.pstate.el,
+        cpu.pstate.daif,
+        crate::machine::debug::watching(cpu),
+        crate::machine::debug::enabled(cpu),
+        cpu.field(SystemRegister::MDSCR_EL1, 0, 16),
+    );
+    let _ = write!(&mut out, " missing=[");
+    for register in missing {
+        let _ = write!(&mut out, "{register:?},");
+    }
+    let _ = write!(&mut out, "]");
+    let absent: alloc::vec::Vec<_> = IDENTIFICATION_PAIRS
+        .iter()
+        .filter(|(_, register)| missing.contains(register))
+        .map(|(register, _)| *register)
+        .collect();
+    let _ = write!(&mut out, " capture_missing={absent:?}");
+    let ids = IDENTIFICATION_PAIRS.map(|(_, register)| cpu.read(register));
+    for (register, id) in IDENTIFICATION_PAIRS.iter().zip(ids.iter()) {
+        let _ = write!(&mut out, " {:?}={:#018x}", register, id);
+    }
+    let values: [(Register, u64); IDENTIFICATION_PAIRS.len()] =
+        core::array::from_fn(|index| (IDENTIFICATION_PAIRS[index].0, ids[index]));
+    match Snapshot::declared(name, &values) {
+        Ok(snapshot) => match ProcessMemoryFeatures::from_snapshot(&snapshot) {
+            Ok(_) => {
+                let _ = write!(&mut out, " snapshot=ok features=ok");
+            }
+            Err(error) => {
+                let _ = write!(&mut out, " snapshot=ok features={error}");
+            }
+        },
+        Err(error) => {
+            let _ = write!(&mut out, " snapshot={error:?}");
+        }
+    }
+    out
+}
+
 impl Controls {
     pub(super) fn capture(
         cpu: &Cpu,
