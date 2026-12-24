@@ -291,7 +291,8 @@ const fn realtek(
 /// the RTL8169's, whose chips load none. A boot that finds one reads the
 /// Realtek files, and a request under one is answered by its XID.
 pub const REALTEK_PCI_DEVICES: &[u16] = &[
-    0x8161, 0x8168, 0x8125, 0x8126, 0x2502, 0x2600, 0x8129, 0x8162, 0x8167, 0x3000, 0x5000, 0x0e10,
+    0x8161, 0x8168, 0x8125, 0x8126, 0x8136, 0x2502, 0x2600, 0x8129, 0x8162, 0x8167, 0x3000,
+    0x5000, 0x0e10,
 ];
 
 pub const REALTEK: &[Recipe] = &[
@@ -425,6 +426,13 @@ pub const REALTEK: &[Recipe] = &[
         "e66a3183787c80987e1e36c9f7d4b2c3cd5d976640b83f462702f914febc4b38",
         0x7c8,
         0x488,
+    ),
+    realtek(
+        "rtl_nic/rtl8106e-1.fw",
+        1856,
+        "b249074519d87ff8bde17185894333c993f25f747f221305cf69a5d7b4519674",
+        0x7c8,
+        0x448,
     ),
     realtek(
         "rtl_nic/rtl8168f-2.fw",
