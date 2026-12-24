@@ -58,6 +58,7 @@ pub(super) const DP_MDIO_GATED: u32 = 1 << 17;
 pub(super) const PHY_OCP: usize = 0xb8;
 pub(super) const DLL_POWER: usize = 0xd0;
 pub(super) const MISC_1: usize = 0xf2;
+pub(super) const FUNC_EVENT: usize = 0xf0; // Same MMIO offset as MISC on 8168.
 pub(super) const IBCR0: usize = 0xf8;
 pub(super) const IBCR2: usize = 0xf9;
 pub(super) const IBISR0: usize = 0xfb;
@@ -93,6 +94,14 @@ pub(super) const TX_AUTO_FIFO: u32 = 1 << 7;
 pub(super) const LINK_STATUS: u8 = 0x02;
 /// PHYstatus `TBI_Enable`, on the 8169 family alone.
 pub(super) const TBI_ENABLE: u8 = 0x80;
+/// MISC / FuncEvent bits used by fast-Ethernet 8168-family start paths.
+pub(super) const DISABLE_LAN_EN: u32 = 1 << 23;
+pub(super) const EARLY_TALLY_EN: u32 = 1 << 16;
+/// MCU bits (rtl8168_8101_registers in Linux).
+pub(super) const EN_NDP: u8 = 1 << 3;
+pub(super) const EN_OOB_RESET: u8 = 1 << 2;
+/// DLLPR bits.
+pub(super) const PFM_EN: u8 = 1 << 6;
 /// Clause 22 BMCR restart and BMSR link/autonegotiation-complete bits.
 pub(super) const MII_STATUS: u16 = 1;
 pub(super) const BMCR_RESTART_AUTONEGOTIATION: u16 = 1 << 9;

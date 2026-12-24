@@ -309,6 +309,15 @@ impl<'a, R: Registers, T: Timer> Hardware<'a, R, T> {
     pub fn latency(&self) -> Result<(), BlockError> {
         self.csi_modify(0x70c, 0xff00_0000, 0x2700_0000)
     }
+    /// Linux `rtl_set_aspm_entry_latency`: value 0x2f gives L0 7us / L1 32us.
+    pub fn aspm_entry_latency(&self, value: u8) -> Result<(), BlockError> {
+        self.csi_modify(0x70c, 0xff00_0000, u32::from(value) << 24)
+    }
+    /// Linux `rtl_pcie_state_l2l3_disable`: work around PCI reset during L2/L3.
+    pub fn pcie_state_l2l3_disable(&self) {
+        self.registers
+            .write8(CONFIG3, self.registers.read8(CONFIG3) & !(1 << 1));
+    }
     pub(super) fn csi_modify(&self, address: u16, clear: u32, set: u32) -> Result<(), BlockError> {
         if address & 3 != 0 || address > 0xfff || self.function > 7 {
             return Err(BlockError::Unsupported(

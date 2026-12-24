@@ -196,6 +196,20 @@ impl<R: Registers, T: Timer> Hardware<'_, R, T> {
                         self.mac_ocp_modify(0xc0ac, 0, 0x1f80)?;
                         self.eri_modify(0x1b0, 3, 0)?;
                     }
+                    39 => {
+                        // Linux rtl_hw_start_8106 (RTL8106e, fast Ethernet, PCIe).
+                        r.write32(FUNC_EVENT, r.read32(FUNC_EVENT) | 0x0028_00);
+                        r.write32(
+                            MISC,
+                            (r.read32(MISC) | DISABLE_LAN_EN) & !EARLY_TALLY_EN,
+                        );
+                        r.write8(MCU, r.read8(MCU) | EN_NDP | EN_OOB_RESET);
+                        r.write8(DLL_POWER, r.read8(DLL_POWER) & !PFM_EN);
+                        self.aspm_entry_latency(0x2f)?; // L0 7us, L1 32us.
+                        self.eri_write(0x1d0, 3, 0)?;
+                        self.eri_write(0x1b0, 3, 0)?; // disable EEE
+                        self.pcie_state_l2l3_disable();
+                    }
                     34 => {
                         self.latency()?;
                         self.ephys(&[

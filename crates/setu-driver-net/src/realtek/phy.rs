@@ -313,7 +313,7 @@ impl<R: Registers, T: Timer> Hardware<'_, R, T> {
         }
         if matches!(
             self.revision.version,
-            32 | 33 | 35 | 36 | 38 | 40 | 42 | 44 | 46 | 51 | 52
+            32 | 33 | 35 | 36 | 38 | 39 | 40 | 42 | 44 | 46 | 51 | 52
         ) && id != 0x001c_c800
         {
             // These E/F/8411 paths implement the internal FE/GE analogue path;
@@ -345,7 +345,8 @@ impl<R: Registers, T: Timer> Hardware<'_, R, T> {
             }
         }
         let status = self.phy_read(1)?;
-        if status & (1 << 8) == 0 || self.phy_read(15)? & 0x3000 == 0 {
+        let gigabit = self.revision.version != 39;
+        if gigabit && (status & (1 << 8) == 0 || self.phy_read(15)? & 0x3000 == 0) {
             return Err(Error::Script("Realtek PHY lacks copper gigabit capability"));
         }
         let result = (|| {
@@ -396,6 +397,7 @@ impl<R: Registers, T: Timer> Hardware<'_, R, T> {
                 52 => self.fp_phy()?, // XID54a's MAC firmware executes after MAC setup.
                 61 | 63..=66 | 70 => self.nbase_phy(script)?,
                 34 => self.evl(script)?,
+                39 => self.fe_8106e(script)?,
                 _ => return Err(Error::UnsupportedRevision(self.revision)),
             }
             if gigabyte_sc && self.revision.version == 5 {
@@ -428,7 +430,9 @@ impl<R: Registers, T: Timer> Hardware<'_, R, T> {
             // runs flow control from the negotiated result in hardware, with
             // the FIFO pause thresholds its start set.
             self.phy_write(4, 0x0de1)?;
-            self.phy_modify(9, (3 << 8) | (3 << 11) | (7 << 13), 1 << 9)?; // 1000 full, auto master.
+            if gigabit {
+                self.phy_modify(9, (3 << 8) | (3 << 11) | (7 << 13), 1 << 9)?; // 1000 full, auto master.
+            }
             self.phy_write(PHY_CONTROL, (1 << 12) | (1 << 9))?; // restart autonegotiation.
             Ok(warning)
         })();
@@ -441,5 +445,17 @@ impl<R: Registers, T: Timer> Hardware<'_, R, T> {
         self.phy_modify(0x16, 0, 1)?;
         self.phy_modify(0x14, 0, 1 << 5)?;
         self.phy_modify(0x0d, 0, 1 << 5)
+    }
+    /// Linux `rtl8106e_hw_phy_config` (version 39, RTL8106e).
+    fn fe_8106e(&mut self, script: Option<&Script<'_>>) -> Result<(), Error> {
+        // Disable ALDPS before RAM code.
+        self.phy_write(0x18, 0x0310)?;
+        self.timer.delay(100_000)?;
+        self.apply_firmware(script)?;
+        self.phy_write(PHY_PAGE, 0x0004)?;
+        self.phy_write(0x10, 0xc07f)?;
+        self.phy_write(0x19, 0x7030)?;
+        self.phy_write(PHY_PAGE, 0x0000)?;
+        Ok(())
     }
 }

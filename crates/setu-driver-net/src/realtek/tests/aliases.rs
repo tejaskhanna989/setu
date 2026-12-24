@@ -117,7 +117,11 @@ fn source_same_vendor_pci_aliases_still_require_exact_implemented_revision_and_l
             Err(Error::UnsupportedRevision(unsupported))
         );
     }
-    for device in [0x8136, 0x8127, 0x8139, 0x8124, 0x2501, 0x2601, 0xffff] {
+    let fast_ethernet = alias_function(0x8136, true);
+    assert!(matches(&fast_ethernet));
+    assert!(admit_revision(0x8136, Some(0x50), revision(39)).is_ok());
+    assert!(admit_revision(0x8136, Some(0x50), revision(38)).is_err());
+    for device in [0x8127, 0x8139, 0x8124, 0x2501, 0x2601, 0xffff] {
         assert!(!matches(&alias_function(device, true)));
         assert!(admit_revision(device, Some(0x50), revision(64)).is_err());
     }

@@ -79,6 +79,7 @@ fn exact_ordered_revision_fixtures_refuse_unknown_ancient_and_wrong_pci_family()
         (0x2c1, 32, Some("rtl_nic/rtl8168e-1.fw")),
         (0x2c0, 33, Some("rtl_nic/rtl8168e-2.fw")),
         (0x2c8, 34, Some("rtl_nic/rtl8168e-3.fw")),
+        (0x448, 39, Some("rtl_nic/rtl8106e-1.fw")),
         (0x641, 63, Some("rtl_nic/rtl8125b-2.fw")),
         (0x609, 61, Some("rtl_nic/rtl8125a-3.fw")),
         (0x688, 64, Some("rtl_nic/rtl8125d-1.fw")),
@@ -105,6 +106,9 @@ fn exact_ordered_revision_fixtures_refuse_unknown_ancient_and_wrong_pci_family()
     assert!(revision::pci_family(0x8169, revision(2)));
     assert!(!revision::pci_family(0x8168, revision(2)));
     assert!(!revision::pci_family(0x8125, revision(34)));
+    assert!(revision::pci_family(0x8136, revision(39)));
+    assert!(!revision::pci_family(0x8136, revision(38)));
+    assert!(!revision::pci_family(0x8168, revision(39)));
 }
 
 #[test]
