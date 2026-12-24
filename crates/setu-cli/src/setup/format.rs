@@ -323,7 +323,7 @@ mod tests {
         }
         disk.read_bytes(data.last_lba * 512, &mut sector);
         assert_eq!(sector, [0xa5; 512]);
-        for (partition, label) in [(esp, b"EFI        "), (data, b"SETU      ")] {
+        for (partition, label) in [(esp, b"EFI        "), (data, b"SETU       ")] {
             let first = partition.first_lba * 512;
             disk.read_bytes(first, &mut sector);
             assert_eq!(&sector[71..82], label);

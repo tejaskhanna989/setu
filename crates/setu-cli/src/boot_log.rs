@@ -1340,7 +1340,7 @@ pub(crate) mod tests {
             entry[28..32].copy_from_slice(&size.to_le_bytes());
         };
         entry(&mut bytes, 2, b"EFI        ", DIRECTORY, 3, 0);
-        entry(&mut bytes, 3, b"SETU      ", DIRECTORY, 4, 0);
+        entry(&mut bytes, 3, b"SETU       ", DIRECTORY, 4, 0);
         if let Some(log) = log {
             let clusters = log.len().div_ceil(geometry.cluster_bytes() as usize) as u32;
             for cluster in 5..5 + clusters {
@@ -1595,7 +1595,7 @@ pub(crate) mod tests {
         );
         // A FAT32 volume that is no stick is passed over without a word.
         let mut other = fat_volume(None);
-        let at = other.windows(11).position(|w| w == b"SETU      ").unwrap();
+        let at = other.windows(11).position(|w| w == b"SETU       ").unwrap();
         other[at..at + 11].copy_from_slice(b"OTHER      ");
         let mut read = |offset: u64, buffer: &mut [u8]| -> Result<()> {
             buffer.copy_from_slice(&other[offset as usize..offset as usize + buffer.len()]);
