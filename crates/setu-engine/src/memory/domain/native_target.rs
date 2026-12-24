@@ -1,8 +1,8 @@
 //! A conservative limit, never CPU or memory execution permission. Keep the
-//! legacy XMM, scalar GPR and VEX vector recipes both sides have, which is
-//! what blocks compile for. The current side's VEX and EVEX recipes already
-//! need its live YMM and ZMM state, so a limit only removes them; DIT
-//! cannot be enabled by a caller-provided declaration.
+//! legacy XMM, scalar GPR, VEX vector and vendor line-atomicity capabilities
+//! both sides have, which is what blocks compile for. The current side's VEX
+//! and EVEX recipes already need its live YMM and ZMM state, so a limit only
+//! removes them; DIT cannot be enabled by a caller-provided declaration.
 use setu_compiler::TargetCpu;
 
 pub(in crate::memory) fn restrict(actual: TargetCpu, limit: TargetCpu) -> TargetCpu {
@@ -23,6 +23,7 @@ pub(in crate::memory) fn restrict(actual: TargetCpu, limit: TargetCpu) -> Target
         (TargetCpu::Cx8, TargetCpu::with_cx8),
         (TargetCpu::Cx16, TargetCpu::with_cx16),
         (TargetCpu::AtomicLoad16, TargetCpu::with_atomic_load16),
+        (TargetCpu::LineAtomic, TargetCpu::with_line_atomic),
         // Scalar GPR extensions, which use no extended register state.
         (TargetCpu::Bmi1, TargetCpu::with_bmi1),
         (TargetCpu::Bmi2, TargetCpu::with_bmi2),
@@ -119,6 +120,9 @@ mod tests {
             .with_data_independent_timing();
         let common = restrict(rich, rich);
         assert!(!common.data_independent_timing());
+        assert!(common.supports(TargetCpu::LineAtomic));
+        assert!(!restrict(rich, TargetCpu::X86_64_V4).supports(TargetCpu::LineAtomic));
+        assert!(!restrict(TargetCpu::X86_64_V4, rich).supports(TargetCpu::LineAtomic));
         // VEX vector recipes stay only where both sides have them.
         for kept in [TargetCpu::Fma, TargetCpu::F16c, TargetCpu::Avx2] {
             assert!(common.supports(kept));
@@ -137,7 +141,7 @@ mod tests {
             assert!(!restrict(TargetCpu::X86_64_V3, rich).supports(kept));
             assert!(!restrict(rich, TargetCpu::X86_64_V3).supports(kept));
         }
-        for excluded in [TargetCpu::Doit, TargetCpu::LineAtomic] {
+        for excluded in [TargetCpu::Doit] {
             assert!(!common.supports(excluded));
         }
         // Scalar GPR extensions use no extended state.

@@ -892,6 +892,7 @@ fn common_target_keeps_only_features_present_on_every_assigned_worker() {
     assert!(solo.supports(TargetCpu::Sha));
     assert!(solo.supports(TargetCpu::Pclmulqdq));
     assert!(solo.supports(TargetCpu::AtomicLoad16));
+    assert!(solo.supports(TargetCpu::LineAtomic));
     for excluded in [
         TargetCpu::Bmi1,
         TargetCpu::Fma,
@@ -899,7 +900,6 @@ fn common_target_keeps_only_features_present_on_every_assigned_worker() {
         TargetCpu::Avx2,
         TargetCpu::Avx512f,
         TargetCpu::Doit,
-        TargetCpu::LineAtomic,
     ] {
         assert!(!solo.supports(excluded));
     }

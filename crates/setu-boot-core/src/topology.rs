@@ -510,6 +510,7 @@ pub fn common_native_target(
     let (mut ecx, mut edx, mut structured_ebx, mut structured_ecx) =
         (u32::MAX, u32::MAX, u32::MAX, u32::MAX);
     let mut atomic16 = true;
+    let mut line_atomic = true;
     let mut lzcnt = true;
     // VEX-encoded scalar GPR extensions, which use no extended state:
     // Intel's Pentium and Celeron parts without AVX fault on them.
@@ -548,6 +549,7 @@ pub fn common_native_target(
                 .is_some_and(|record| record.ecx & LZCNT != 0);
         let vendor = [vendor.ebx, vendor.edx, vendor.ecx];
         atomic16 &= TargetCpu::atomic_load16_guaranteed(vendor, basic.ecx);
+        line_atomic &= vendor == TargetCpu::INTEL_VENDOR;
         vex &= vendor != TargetCpu::INTEL_VENDOR || basic.ecx & AVX != 0;
         let worker_ymm =
             basic.ecx & AVX != 0 && snapshot.xcr0_valid && snapshot.xcr0 & XCR0_YMM == XCR0_YMM;
@@ -582,6 +584,7 @@ pub fn common_native_target(
         (edx & CX8 != 0, TargetCpu::with_cx8),
         (ecx & CX16 != 0, TargetCpu::with_cx16),
         (atomic16, TargetCpu::with_atomic_load16),
+        (line_atomic, TargetCpu::with_line_atomic),
         (vex && structured_ebx & BMI1 != 0, TargetCpu::with_bmi1),
         (bmi2, TargetCpu::with_bmi2),
         (bmi2 && fast_pdep, TargetCpu::with_fast_pdep),
