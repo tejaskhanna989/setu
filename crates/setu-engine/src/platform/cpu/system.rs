@@ -229,6 +229,12 @@ impl Observation {
         if TargetCpu::atomic_load16_guaranteed(d.vendor, d.cpuid1_ecx) {
             target = target.with_atomic_load16();
         }
+        // An unaligned load within one cache line is single-copy atomic on
+        // Intel processors since P6, so a load inside a 16-byte ordered
+        // granule needs no MOVDQA snapshot or AtomicLoad16 capability.
+        if intel {
+            target = target.with_line_atomic();
+        }
         // VEX vector recipes: AVX hardware whose YMM state this core's
         // XCR0 enables. Blocks use VEX.128 forms, and their few VEX.256
         // sequences end with VZEROUPPER; interrupt entries save the state.
@@ -254,7 +260,7 @@ impl Observation {
                     .with_avx512_extensions(d.cpuid7_ebx, d.cpuid7_ecx);
             }
         }
-        // No cache-line atomicity or DOIT recipe is admitted.
+        // No DOIT recipe is admitted.
         Ok(target)
     }
 }

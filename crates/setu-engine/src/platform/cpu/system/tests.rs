@@ -121,9 +121,12 @@ fn evex_recipes_require_live_zmm_state() {
 fn optional_legacy_extensions_require_live_declarations_without_osxsave() {
     let mut actual = baseline();
     actual.declarations.extended_ecx = CPUID_LZCNT;
-    assert_eq!(actual.target(), Ok(TargetCpu::Lzcnt));
+    assert_eq!(actual.target(), Ok(TargetCpu::Lzcnt.with_line_atomic()));
     actual.declarations.cpuid7_ecx = CPUID_GFNI;
-    assert_eq!(actual.target(), Ok(TargetCpu::Lzcnt.with_gfni()));
+    assert_eq!(
+        actual.target(),
+        Ok(TargetCpu::Lzcnt.with_gfni().with_line_atomic())
+    );
     assert_eq!(actual.controls.cr4 & (1 << 18), 0);
     let proof = NativeSystemTarget {
         observed: actual,
@@ -131,28 +134,51 @@ fn optional_legacy_extensions_require_live_declarations_without_osxsave() {
         target: actual.target().unwrap(),
     };
     actual.declarations.extended_ecx = 0;
-    assert_eq!(actual.target(), Ok(TargetCpu::Gfni));
+    assert_eq!(actual.target(), Ok(TargetCpu::Gfni.with_line_atomic()));
     assert_eq!(
         proof.revalidate_observation(actual),
         Err(Refusal::TargetChanged)
     );
     actual.declarations.cpuid7_ecx = 0;
-    assert_eq!(actual.target(), Ok(TargetCpu::Baseline));
+    assert_eq!(actual.target(), Ok(TargetCpu::Baseline.with_line_atomic()));
+}
+
+#[test]
+fn intel_hosts_admit_line_atomic_ordered_loads_without_avx() {
+    let intel = baseline();
+    let target = intel.target().unwrap();
+    assert!(target.supports(TargetCpu::LineAtomic));
+    assert!(!target.supports(TargetCpu::AtomicLoad16));
+    assert!(!target.supports(TargetCpu::Avx2));
+    for vendor in [TargetCpu::AMD_VENDOR, TargetCpu::HYGON_VENDOR, [0; 3]] {
+        let mut other = baseline();
+        other.declarations.vendor = vendor;
+        assert!(!other.target().unwrap().supports(TargetCpu::LineAtomic));
+    }
 }
 
 #[test]
 fn legacy_xmm_floor_never_invents_extended_features() {
     let mut actual = baseline();
-    assert_eq!(actual.target(), Ok(TargetCpu::Baseline));
+    assert_eq!(actual.target(), Ok(TargetCpu::Baseline.with_line_atomic()));
     actual.declarations.cpuid1_edx |= 1 << 8;
     actual.declarations.cpuid1_ecx |= 1 << 13;
-    let expected = TargetCpu::Baseline.with_cx8().with_cx16();
+    let expected = TargetCpu::Baseline
+        .with_cx8()
+        .with_cx16()
+        .with_line_atomic();
     assert_eq!(actual.target(), Ok(expected));
     // Legacy XMM features report what the processor has, tier by tier.
     actual.declarations.cpuid1_ecx |= CPUID_SSSE3;
-    assert_eq!(actual.target(), Ok(TargetCpu::Ssse3.with_cx8().with_cx16()));
+    assert_eq!(
+        actual.target(),
+        Ok(TargetCpu::Ssse3.with_cx8().with_cx16().with_line_atomic())
+    );
     actual.declarations.cpuid1_ecx |= CPUID_SSE41;
-    assert_eq!(actual.target(), Ok(TargetCpu::Sse41.with_cx8().with_cx16()));
+    assert_eq!(
+        actual.target(),
+        Ok(TargetCpu::Sse41.with_cx8().with_cx16().with_line_atomic())
+    );
     actual.declarations.cpuid1_ecx |= CPUID_SSE42 | CPUID_PCLMULQDQ | CPUID_POPCNT | CPUID_AES;
     actual.declarations.cpuid7_ebx |= CPUID_SHA;
     let expected = TargetCpu::Sse42
@@ -161,7 +187,8 @@ fn legacy_xmm_floor_never_invents_extended_features() {
         .with_aes()
         .with_sha()
         .with_cx8()
-        .with_cx16();
+        .with_cx16()
+        .with_line_atomic();
     assert_eq!(actual.target(), Ok(expected));
     actual.controls.cr4 |= 1 << 18; // OSXSAVE does not admit AVX or a wider target.
     actual.declarations.cpuid1_ecx |= !(1 << 28);
@@ -178,12 +205,13 @@ fn legacy_xmm_floor_never_invents_extended_features() {
 fn scalar_vex_extensions_follow_vex_decoding_and_fast_bit_deposit() {
     let mut actual = baseline();
     actual.declarations.cpuid7_ebx = CPUID_BMI1 | CPUID_BMI2;
-    assert_eq!(actual.target(), Ok(TargetCpu::Baseline));
+    assert_eq!(actual.target(), Ok(TargetCpu::Baseline.with_line_atomic()));
     actual.declarations.cpuid1_ecx |= CPUID_AVX;
     let fast = TargetCpu::AtomicLoad16
         .with_bmi1()
         .with_bmi2()
-        .with_fast_pdep();
+        .with_fast_pdep()
+        .with_line_atomic();
     assert_eq!(actual.target(), Ok(fast));
     actual.declarations.cpuid1_ecx &= !CPUID_AVX;
     for (vendor, family, pdep) in [
@@ -211,11 +239,17 @@ fn scalar_vex_extensions_follow_vex_decoding_and_fast_bit_deposit() {
 fn aligned_atomic_legacy_xmm_capability_is_independent_of_os_avx_state() {
     let mut actual = baseline();
     actual.declarations.cpuid1_ecx |= 1 << 28;
-    assert_eq!(actual.target(), Ok(TargetCpu::AtomicLoad16));
+    assert_eq!(
+        actual.target(),
+        Ok(TargetCpu::AtomicLoad16.with_line_atomic())
+    );
     assert_eq!(actual.controls.cr4 & (1 << 18), 0);
     assert!(!actual.target().unwrap().supports(TargetCpu::Avx2));
     actual.controls.cr4 |= 1 << 18;
-    assert_eq!(actual.target(), Ok(TargetCpu::AtomicLoad16));
+    assert_eq!(
+        actual.target(),
+        Ok(TargetCpu::AtomicLoad16.with_line_atomic())
+    );
     let proof = NativeSystemTarget {
         observed: actual,
         lease: None,
@@ -617,7 +651,7 @@ fn retirement_reenumerates_mixed_worker_capabilities_without_promoting_avx() {
         modeled_capture(&other, baseline().controls)
             .unwrap()
             .target(),
-        TargetCpu::Baseline
+        TargetCpu::Baseline.with_line_atomic()
     );
     owner.revoke();
     let replacement = modeled_owner(baseline());
@@ -629,7 +663,7 @@ fn retirement_reenumerates_mixed_worker_capabilities_without_promoting_avx() {
         modeled_capture(&replacement, baseline().controls)
             .unwrap()
             .target(),
-        TargetCpu::Baseline
+        TargetCpu::Baseline.with_line_atomic()
     );
     rich.declarations.vendor = [0; 3];
     let unknown = modeled_owner(rich);
@@ -852,7 +886,10 @@ fn one_owner_enumeration_then_one_live_identity_probe_per_boundary() {
         live,
     )
     .unwrap();
-    assert_eq!(proof.target(), TargetCpu::Lzcnt.with_gfni());
+    assert_eq!(
+        proof.target(),
+        TargetCpu::Lzcnt.with_gfni().with_line_atomic()
+    );
     for _ in 1..4 {
         proof
             .revalidate_with(|| panic!("no reenumeration"), live)
