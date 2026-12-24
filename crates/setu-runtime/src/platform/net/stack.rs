@@ -1139,13 +1139,19 @@ impl<L: Link, C: Clock> Stack<L, C> {
         if done {
             return Ok(true);
         }
+        match socket.state() {
+            tcp::State::Closed if !transfer.request.is_empty() && transfer.sent == 0 => {
+                return Err(NetError::Reset);
+            }
+            tcp::State::Closed if !socket.may_recv() && !socket.can_recv() && transfer.received == 0 => {
+                return Err(NetError::Reset);
+            }
+            _ => {}
+        }
         if now >= transfer.idle_at {
             return Err(NetError::Timeout("TCP transfer"));
         }
         match socket.state() {
-            tcp::State::Closed if !transfer.request.is_empty() && transfer.sent == 0 => {
-                Err(NetError::Reset)
-            }
             tcp::State::SynSent | tcp::State::SynReceived => self.waiting(transfer, now),
             _ if !socket.may_recv() && !socket.can_recv() => take(&[], true),
             _ => self.waiting(transfer, now),
