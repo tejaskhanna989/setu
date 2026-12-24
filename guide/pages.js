@@ -113,9 +113,9 @@ check({ A, save, reduce, $, $$, applyTailor }) {
 /* ================= 2. Prepare: three small films, each ends on the state you want ================= */
 prepare({ reduce, $, $$ }) {
   const FILMS = {
-    'disk-anim': [[0, 600, 'Disk Management: C: fills the disk.'], [1, 1700, 'Shrink Volume… → type 61440'], [2, 500, 'Shrink'], [3, 1600, 'A 60 GB block appears, Unallocated.'], [null, 0, '60 GB of unallocated space. Leave it empty.']],
+    'disk-anim': [[0, 600, 'Disk Management: C: fills the disk.'], [1, 1700, 'Shrink Volume… → type 40960'], [2, 500, 'Shrink'], [3, 1600, 'A 40 GB block appears, Unallocated.'], [null, 0, '40 GB of unallocated space. Leave it empty.']],
     'fw-anim': [[0, 700, 'Security tab'], [1, 600, '↓ to Secure Boot'], [2, 700, ''], [3, 900, 'Enter: choose a value'], [4, 900, 'Disabled'], [5, 700, 'Disabled'], [6, 1100, 'F10: Save & Exit'], [7, 700, 'Yes'], [null, 0, 'Secure Boot: Disabled. The PC restarts.']],
-    'tool-anim': [[0, 900, 'C: takes the whole disk.'], [1, 700, 'Grab the right edge of C:'], [2, 1500, 'Drag it left: 60 GB opens up after it.'], [3, 900, 'Apply'], [4, 1400, 'It may finish during a restart.'], [null, 0, '60 GB unallocated after C:. Leave it empty.']],
+    'tool-anim': [[0, 900, 'C: takes the whole disk.'], [1, 700, 'Grab the right edge of C:'], [2, 1500, 'Drag it left: 40 GB opens up after it.'], [3, 900, 'Apply'], [4, 1400, 'It may finish during a restart.'], [null, 0, '40 GB unallocated after C:. Leave it empty.']],
     'gpu-anim': [[0, 1300, 'Hybrid: the built-in GPU drives the screen.'], [null, 0, 'NVIDIA only: the NVIDIA GPU drives the screen. Restart to apply.']],
   };
   Object.entries(FILMS).forEach(([id, steps]) => {

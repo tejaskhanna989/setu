@@ -278,7 +278,7 @@ pub fn picker_refusal(
         (None, Some(_)) => None,
         (None, None) => Some(NO_SERIAL),
     };
-    unnamed.or((disk.bytes < min_bytes).then_some("Smaller than 60 GB"))
+    unnamed.or((disk.bytes < min_bytes).then_some("Smaller than 40 GB"))
 }
 
 /// What a chosen partition whose NVRAM store could not be read is.
@@ -336,7 +336,7 @@ mod tests {
             size: None,
             controller: None,
         }];
-        assert_eq!(picker_refusal(&disks, 0, 60_000_000_000), None);
+        assert_eq!(picker_refusal(&disks, 0, 40_000_000_000), None);
     }
 
     /// Schwarzbardt's PC: Intel RST's firmware driver reported no serial
@@ -345,7 +345,7 @@ mod tests {
     /// read too, unless another disk's GPT holds that GUID as well.
     #[test]
     fn a_disk_without_a_serial_is_named_by_its_gpt_disk_guid_held_by_no_other_disk() {
-        const MIN: u64 = 60_000_000_000;
+        const MIN: u64 = 40_000_000_000;
         let guid = |n: u8| gpt::Guid([n; 16]);
         let disk = |serial, disk_guid, bytes| Candidate {
             serial,
@@ -394,7 +394,7 @@ mod tests {
         ];
         assert_eq!(
             refusals(&others),
-            [Some(NO_SERIAL), Some("Smaller than 60 GB")]
+            [Some(NO_SERIAL), Some("Smaller than 40 GB")]
         );
         assert_eq!((others[0].key(), others[0].named_by()), (None, "none"));
         // A serial shared by two disks is refused as before, whatever
@@ -477,7 +477,7 @@ mod tests {
 
     #[test]
     fn the_picker_refuses_every_disk_whose_serial_another_disk_reports() {
-        const MIN: u64 = 60_000_000_000;
+        const MIN: u64 = 40_000_000_000;
         let disk = |serial: Option<&'static str>, bytes: u64| Candidate {
             serial,
             disk_guid: None,
@@ -517,7 +517,7 @@ mod tests {
                 Some("Controller not supported"),
                 Some("No serial number"),
                 Some("Serial number has spaces"),
-                Some("Smaller than 60 GB"),
+                Some("Smaller than 40 GB"),
                 None
             ]
         );
@@ -550,7 +550,7 @@ mod tests {
 
     #[test]
     fn the_picker_refuses_a_disk_that_reports_no_size_by_that() {
-        const MIN: u64 = 60_000_000_000;
+        const MIN: u64 = 40_000_000_000;
         // The two UFS logical units a Lenovo 500w Gen 5 listed: 128 GB
         // with a GPT, and one of 0 bytes. Both sit behind a controller
         // Setu has no driver for and report no serial; the empty one is

@@ -518,7 +518,11 @@ pub(super) fn check(host: &dyn Host, request: &Request) -> Result<Checked> {
         } else {
             ""
         },
-        bytes_text(DEFAULT_MIN_APPLE_BYTES)
+        bytes_text(if split.is_some() {
+            DEFAULT_MIN_APPLE_BYTES + machine_state::MINIMUM_BYTES
+        } else {
+            DEFAULT_MIN_APPLE_BYTES
+        })
     );
     let found = contents(host, &region.identifier, ssd_bytes)?;
     let foreign = matches!(found, Contents::Other(_)).then(|| region.clone());

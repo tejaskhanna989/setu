@@ -66,7 +66,7 @@
     out.innerHTML =
       `<p class="v-title">${title}</p><p class="v-sub">${sub}</p>` +
       `<ul>${notes.map(([k, t]) => `<li class="${k}"><b aria-hidden="true">${mark[k]}</b><span>${esc(t)}</span></li>`).join('')}` +
-      `<li class="ask"><b aria-hidden="true">i</b><span>You’ll also need 60 GB of empty disk space, and Secure Boot turned off.</span></li></ul>` +
+      `<li class="ask"><b aria-hidden="true">i</b><span>You’ll also need 40 GB of empty disk space, and Secure Boot turned off.</span></li></ul>` +
       `<a class="pill pill-lg" href="${DISCORD}">${cta}</a>` +
       `<p class="fine">Setu is experimental. Back up anything you care about first.</p>`;
   }

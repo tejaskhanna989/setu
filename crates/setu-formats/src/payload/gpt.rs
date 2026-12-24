@@ -27,20 +27,11 @@ pub const ALIGNMENT: u64 = MIB;
 pub const RESERVED_ESP_BYTES: u64 = 512 * MIB;
 pub const MACHINE_STATE_BYTES: u64 = 256 * MIB;
 pub const DEFAULT_CACHE_BYTES: u64 = 16 * 1024 * MIB;
-/// The smallest Mac's SSD (the Apple region, without a machine state in its
-/// tail) Setu installs macOS onto, in decimal bytes as disks are sold:
-/// `setu setup`, `setu.efi`'s installer and the docs all use it.
-///
-/// Measured from macOS 27.2 (26B123)'s erase identities for the
-/// MacBookPro18 boards: a 13101 MiB system partition
-/// (`MinimumSystemPartition`) with 640 MiB of padding on a 64 GB disk
-/// (`SystemPartitionPadding`), 2814 MiB of system and app cryptexes, the
-/// 6.5 GB Rosetta cryptex, 0.87 GB of `/private/var` (`OSVarContentSize`)
-/// and two 1.3 GB recoveryOS images (paired and System Recovery): about
-/// 27 GB installed. A staged update needs a second system and its
-/// cryptexes, about 17 GB more. 60 GB leaves room for both and for user
-/// data, and a disk sold as 64 GB (61.5 GB or more) holds it.
-pub const DEFAULT_MIN_APPLE_BYTES: u64 = 60_000_000_000;
+/// The smallest macOS namespace Setu accepts inside its Apple region.
+/// The 40 GB partition budget includes the machine-state tail and one MiB
+/// of alignment headroom; `disk_plan::MIN_BYTES` adds that tail back so a
+/// partition of exactly 40 decimal GB is accepted.
+pub const DEFAULT_MIN_APPLE_BYTES: u64 = 40_000_000_000 - 17 * MIB;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub struct Guid(pub [u8; 16]);

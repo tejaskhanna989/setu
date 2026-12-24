@@ -5232,20 +5232,26 @@ fn guest_gpt_must_fit_before_state_tail() {
 
 #[test]
 fn state_tail_requires_guest_capacity() {
-    // The SSD before the tail must still hold 60 GB: a 60 GB partition
-    // falls short by its tail.
+    // The SSD before the tail must meet the 40 GB partition budget. A
+    // smaller partition falls short after Setu reserves the machine state.
     let mut f = fixture(64 * GIB, false);
     add_split_disk(&mut f, false, &[]);
-    f.host.partitions.get_mut(REGION).unwrap().0.bytes = 60_000_000_000;
+    f.host.partitions.get_mut(REGION).unwrap().0.bytes = 39_000_000_000;
     let error = split_refusal(&f, |_| {});
     assert!(error.contains("before the machine state"), "{error}");
     assert!(
         error.contains(
-            "holds 59.9 GB before the machine state in its last bytes; macOS needs \
-             at least 60.0 GB"
+            "holds 38.9 GB before the machine state in its last bytes; macOS needs \
+             at least 40.0 GB"
         ),
         "{error}"
     );
+
+    f.host.partitions.get_mut(REGION).unwrap().0.bytes = 40_000_000_000;
+    let mut dry = split_command(&f);
+    dry.dry_run = true;
+    let plan = setup(&environment(&f.host), dry).unwrap();
+    assert!(plan.contains("40.0 GB"), "{plan}");
 }
 
 #[test]

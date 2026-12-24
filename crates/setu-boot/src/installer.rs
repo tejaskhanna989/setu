@@ -58,8 +58,8 @@ const GB: u64 = 1_000_000_000;
 /// The least partition macOS is given, which a plan of less is refused for.
 const MIN_BYTES: u64 = disk_plan::MIN_BYTES;
 const _: () = assert!(MIN_BYTES == gpt::DEFAULT_MIN_APPLE_BYTES + machine_state::MINIMUM_BYTES);
-/// The messages name the system's minimum, in decimal GB as disks are sold.
-const _: () = assert!(gpt::DEFAULT_MIN_APPLE_BYTES == 60 * GB);
+/// A 40 GB partition leaves enough room for the guest namespace and state tail.
+const _: () = assert!(MIN_BYTES == 40 * GB);
 /// The new partition's GPT name, which partitions made before the rename
 /// carry too, so it stays as it was (`disk_writes` writes the same).
 const NAME: &str = "Setu macOS";
@@ -444,7 +444,7 @@ impl Picker {
                     let (first, end) = self.aligned(segment);
                     let bytes = self.span_bytes((first, end));
                     if bytes < MIN_BYTES {
-                        self.notice = Some(refuse!("macOS needs at least 60 GB"));
+                        self.notice = Some(refuse!("macOS needs a partition of at least 40 GB"));
                     } else {
                         self.place = Some(Place::Free { first, end });
                         self.size = bytes / MIB * MIB;

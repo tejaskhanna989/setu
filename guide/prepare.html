@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Step 2: Get your PC ready · Setu install guide</title>
-<meta name="description" content="Make 60 GB of empty space, save your BitLocker recovery key, and turn off Secure Boot before installing macOS with Setu.">
+<meta name="description" content="Make 40 GB of empty space, save your BitLocker recovery key, and turn off Secure Boot before installing macOS with Setu.">
 <link rel="icon" href="../logo.png" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../logo.png">
 <link rel="canonical" href="https://tejaskhanna989.github.io/setu/guide/prepare.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Setu">
 <meta property="og:title" content="Step 2: Get your PC ready · Setu install guide">
-<meta property="og:description" content="Make 60 GB of empty space, save your BitLocker recovery key, and turn off Secure Boot before installing macOS with Setu.">
+<meta property="og:description" content="Make 40 GB of empty space, save your BitLocker recovery key, and turn off Secure Boot before installing macOS with Setu.">
 <meta property="og:url" content="https://tejaskhanna989.github.io/setu/guide/prepare.html">
 <meta property="og:image" content="https://tejaskhanna989.github.io/setu/social.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,17 +32,17 @@
 
   <ol class="tasks enter d2">
     <li class="task"><span class="n" aria-hidden="true">1</span><div>
-      <h2>Make 60 GB of empty space</h2>
+      <h2>Make 40 GB of empty space</h2>
       <p>Setu installs only into <b>empty (unallocated) space</b>. It never shrinks, moves or deletes your partitions, so you make the space in Windows first. Back up anything important before you start.</p>
       <ol class="do">
         <li>Right-click the Start button and choose <b>Disk Management</b>.</li>
         <li>Right-click your <b>C:</b> drive and choose <b>Shrink Volume…</b></li>
-        <li>Type at least <b>61440</b> (that's 60 GB). <b>102400</b> (100 GB) is better if you have room.</li>
+        <li>Type at least <b>40960</b> (that's 40 GB). <b>102400</b> (100 GB) is better if you have room.</li>
         <li>Click <b>Shrink</b>. Then <b>leave the new space empty</b>: don't make a volume in it or format it. The installer finds it by itself.</li>
       </ol>
       <div class="see">
         <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>What you should see</h3>
-        <figure class="screen win anim" id="disk-anim" aria-label="Disk Management with a 60 GB unallocated area next to C:">
+        <figure class="screen win anim" id="disk-anim" aria-label="Disk Management with a 40 GB unallocated area next to C:">
           <div class="wtitle"><span>Disk Management</span><span>─ ▢ ✕</span></div>
           <div class="wbody">
             <div class="dm-row">
@@ -50,30 +50,30 @@
               <div class="dm-parts">
                 <div class="dm-part" style="flex:.7"><div class="bar"></div><div class="bx">260 MB<br>Healthy (EFI)</div></div>
                 <div class="dm-part c"><div class="bar"></div><div class="bx"><b>(C:)</b><br>415.84 GB NTFS<br>Healthy (Boot, Page File…)</div></div>
-                <div class="dm-part un hl"><div class="bar"></div><div class="bx"><b>60.00 GB</b><br>Unallocated</div></div>
+                <div class="dm-part un hl"><div class="bar"></div><div class="bx"><b>40.00 GB</b><br>Unallocated</div></div>
                 <div class="dm-part" style="flex:.8;border-right:0"><div class="bar"></div><div class="bx">820 MB<br>Recovery</div></div>
               </div>
             </div>
             <div class="shrink-dlg" aria-hidden="true"><div class="wtitle"><span>Shrink C:</span><span>✕</span></div>
-              <div class="sd-body"><div class="sd-row"><span>Total size before shrink in MB:</span><b>487596</b></div><div class="sd-row"><span>Enter the amount of space to shrink in MB:</span><b class="sd-field"><span class="sd-typed">61440</span></b></div>
+              <div class="sd-body"><div class="sd-row"><span>Total size before shrink in MB:</span><b>487596</b></div><div class="sd-row"><span>Enter the amount of space to shrink in MB:</span><b class="sd-field"><span class="sd-typed">40960</span></b></div>
               <div class="sd-btns"><span class="sd-go">Shrink</span><span>Cancel</span></div></div></div>
           </div>
-          <div class="anim-bar"><span class="anim-cap" aria-live="polite">60 GB of unallocated space</span><button type="button" class="replay">Play again</button></div>
+          <div class="anim-bar"><span class="anim-cap" aria-live="polite">40 GB of unallocated space</span><button type="button" class="replay">Play again</button></div>
         </figure>
-        <p>A block with a <b>black bar</b> labelled <b>Unallocated</b>, 60 GB or more. Where it sits on the disk doesn't matter.</p>
+        <p>A block with a <b>black bar</b> labelled <b>Unallocated</b>, 40 GB or more. Where it sits on the disk doesn't matter.</p>
       </div>
       <div class="note"><b>Windows won't shrink enough?</b> Run Disk Cleanup → <b>Clean up system files</b> and empty the Recycle Bin. Turn hibernation off for now: in Terminal (Admin), <code>powercfg /h off</code> (turn it back on later with <code>powercfg /h on</code>). Restart and try again. If it still won't shrink enough, try the next tip.</div>
       <div class="dcheck">
         <h3>Still not enough? Use a free partition tool</h3>
-        <p>This is what worked for me when Windows wouldn't go further. <b>MiniTool Partition Wizard (Free)</b> or <b>EaseUS Partition Master (Free)</b> can shrink C: past files Windows refuses to move. Right-click C: → <b>Move/Resize</b>, drag its right edge left until there's 60 GB or more after it, then <b>Apply</b>. It may ask to finish during a restart; let it.</p>
-        <figure class="screen tool anim" id="tool-anim" aria-label="A partition tool's Move/Resize window with 60 GB of unallocated space after C:" style="margin-top:16px">
+        <p>This is what worked for me when Windows wouldn't go further. <b>MiniTool Partition Wizard (Free)</b> or <b>EaseUS Partition Master (Free)</b> can shrink C: past files Windows refuses to move. Right-click C: → <b>Move/Resize</b>, drag its right edge left until there's 40 GB or more after it, then <b>Apply</b>. It may ask to finish during a restart; let it.</p>
+        <figure class="screen tool anim" id="tool-anim" aria-label="A partition tool's Move/Resize window with 40 GB of unallocated space after C:" style="margin-top:16px">
           <div class="tl-title"><b>Move/Resize Partition</b><span>C: (NTFS)</span></div>
           <div class="tl-body">
             <div class="tl-bar"><div class="tl-c"><span>C:</span></div><div class="tl-handle" aria-hidden="true"></div><div class="tl-un"><span>Unallocated</span></div></div>
-            <dl class="tl-fields"><dt>Partition size</dt><dd><span class="tl-big">476.9 GB</span><span class="tl-small">416.9 GB</span></dd><dt>Unallocated space after</dt><dd><span class="tl-big">0 GB</span><span class="tl-small">60.0 GB</span></dd></dl>
+            <dl class="tl-fields"><dt>Partition size</dt><dd><span class="tl-big">476.9 GB</span><span class="tl-small">436.9 GB</span></dd><dt>Unallocated space after</dt><dd><span class="tl-big">0 GB</span><span class="tl-small">40.0 GB</span></dd></dl>
             <div class="tl-btns"><span class="tl-apply">Apply</span><span class="tl-restart">Restart to finish</span></div>
           </div>
-          <div class="anim-bar"><span class="anim-cap" aria-live="polite">60 GB unallocated after C:. Leave it empty.</span><button type="button" class="replay">Play again</button></div>
+          <div class="anim-bar"><span class="anim-cap" aria-live="polite">40 GB unallocated after C:. Leave it empty.</span><button type="button" class="replay">Play again</button></div>
         </figure>
         <p class="why" style="margin-top:12px"><b>Back up first.</b> Only shrink C: and leave the new space unallocated: don't create a partition in it. Still stuck? Post a screenshot of Disk Management in <a href="https://discord.gg/M66z9fPJy5">#help</a>.</p>
       </div>
