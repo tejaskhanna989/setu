@@ -1143,7 +1143,9 @@ impl<L: Link, C: Clock> Stack<L, C> {
             tcp::State::Closed if !transfer.request.is_empty() && transfer.sent == 0 => {
                 return Err(NetError::Reset);
             }
-            tcp::State::Closed if !socket.may_recv() && !socket.can_recv() && transfer.received == 0 => {
+            tcp::State::Closed
+                if !socket.may_recv() && !socket.can_recv() && transfer.received == 0 =>
+            {
                 return Err(NetError::Reset);
             }
             _ => {}
