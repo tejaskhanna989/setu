@@ -227,27 +227,26 @@ impl ProcessMemoryFeatures {
                 value: granule,
             });
         }
-        for (register, field, value, expected) in [
-            (
-                "ID_AA64MMFR2_EL1",
-                "AT",
-                (id_aa64mmfr2_el1 >> MMFR2_AT_SHIFT) & ID_FIELD_MASK,
-                MMFR2_AT_LSE2,
-            ),
-            (
-                "ID_AA64PFR1_EL1",
-                "MTE",
-                (id_aa64pfr1_el1 >> PFR1_MTE_SHIFT) & ID_FIELD_MASK,
-                FEATURE_ABSENT,
-            ),
-        ] {
-            if value != expected {
-                return Err(ProcessMemoryError::UnsupportedFeature {
-                    register,
-                    field,
-                    value,
-                });
-            }
+        // Hosts without atomic aligned 16-byte accesses (no AVX) keep
+        // FEAT_LSE2 absent from the identification; the checked memory
+        // service emulates the 16-byte snapshot with CMPXCHG16B there, so
+        // both the LSE2 and the absent encoding are valid sources and only
+        // unknown encodings refuse.
+        let at = (id_aa64mmfr2_el1 >> MMFR2_AT_SHIFT) & ID_FIELD_MASK;
+        if !matches!(at, FEATURE_ABSENT | MMFR2_AT_LSE2) {
+            return Err(ProcessMemoryError::UnsupportedFeature {
+                register: "ID_AA64MMFR2_EL1",
+                field: "AT",
+                value: at,
+            });
+        }
+        let mte = (id_aa64pfr1_el1 >> PFR1_MTE_SHIFT) & ID_FIELD_MASK;
+        if mte != FEATURE_ABSENT {
+            return Err(ProcessMemoryError::UnsupportedFeature {
+                register: "ID_AA64PFR1_EL1",
+                field: "MTE",
+                value: mte,
+            });
         }
         Ok(Self {
             _base_spe_absence: base_spe_absence,

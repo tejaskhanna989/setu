@@ -55,6 +55,27 @@ mod identification {
     }
 
     #[test]
+    fn absent_lse2_on_hosts_without_atomic_16_byte_loads_is_a_valid_source() {
+        let mut entries = ids();
+        entries
+            .iter_mut()
+            .find(|entry| entry.0 == Register::IdAa64Mmfr2El1)
+            .unwrap()
+            .1 = FEATURE_ABSENT;
+        let identification = snapshot(&entries);
+        ProcessMemoryFeatures::from_snapshot(&identification).unwrap();
+        let domain = domain();
+        FixedProcessMemoryControls::new_with_identification(
+            Arc::clone(&identification),
+            SCTLR_NATIVE_NORMAL_WB,
+            LOWER_SIZE,
+            LOWER_ADDRESS_BITS,
+            source(&domain),
+        )
+        .unwrap();
+    }
+
+    #[test]
     fn keeps_same_snapshot_and_keeps_legacy_constructor_unqualified() {
         let domain = domain();
         let identification = snapshot(&ids());
@@ -120,7 +141,7 @@ mod identification {
                 Register::IdAa64Mmfr0El1,
                 ID_FIELD_MASK << MMFR0_TGRAN4_SHIFT,
             ),
-            (Register::IdAa64Mmfr2El1, FEATURE_ABSENT),
+            (Register::IdAa64Mmfr2El1, ID_FIELD_MASK << MMFR2_AT_SHIFT),
             (Register::IdAa64Isar3El1, CPA_WITH_CHECKING),
             (Register::IdAa64Pfr1El1, FEATURE_PRESENT << PFR1_MTE_SHIFT),
             (
