@@ -597,7 +597,15 @@ fn holds_recovery(
 
 /// Whether the internal SSD lacks the iBootSystemContainer every boot of a
 /// Mac reads (`apfs::require_system_container`), as a blank one does.
+/// An Install plan pending for this disk will create it; routing must not
+/// refuse that boot as blank before the plan is applied.
 fn blank(target: &Target, part: Part, pending: &Pending) -> Result<bool> {
+    if pending.plan.as_ref().is_some_and(|plan| {
+        matches!(plan.mode, setu_runtime::pc::disk_plan::Mode::Install)
+            && plan.serial == target.serial
+    }) {
+        return Ok(false);
+    }
     let mut disk = find(target, pending).within(|| refuse!("internal SSD"))?;
     disk.confine(part).within(|| refuse!("internal SSD"))?;
     match apfs::require_system_container(&mut disk) {
@@ -824,7 +832,15 @@ fn route_checked(
                 selection.target,
                 boot_selection::Target::PairedRecovery | boot_selection::Target::SystemRecovery
             );
-            if wants_recovery && !selection.paired_on_disk && !selection.system_on_disk {
+            let installing = pending.plan.as_ref().is_some_and(|plan| {
+                matches!(plan.mode, setu_runtime::pc::disk_plan::Mode::Install)
+                    && plan.serial == disk.serial
+            });
+            if wants_recovery
+                && !selection.paired_on_disk
+                && !selection.system_on_disk
+                && !installing
+            {
                 if let Err(error) = boot_selection::route(text, Some(&selection)) {
                     output::arguments(format_args!("BOOT {error:#}\n"));
                 }
