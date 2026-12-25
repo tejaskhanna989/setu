@@ -21,6 +21,7 @@ const VERSION: u32 = 0;
 const CONTROL: u32 = 1;
 const SETUP: u32 = 2;
 const TCP: u32 = 6;
+const FIN: u8 = 1;
 const SYN: u8 = 2;
 const RST: u8 = 4;
 const ACK: u8 = 16;
@@ -59,6 +60,8 @@ struct Stream {
     /// An ACK or RST owed to the peer while the transmit queue was full.
     /// TCP lets one later ACK cover every byte received meanwhile.
     reply: Option<u8>,
+    /// Last TCP flags that caused a local reset, for diagnostics.
+    reset_flags: u8,
 }
 
 pub struct Mux {
@@ -134,6 +137,9 @@ impl Mux {
     }
     pub fn backpressure(&self) -> Backpressure {
         self.backpressure
+    }
+    pub fn reset_flags(&self, id: StreamId) -> Result<u8> {
+        Ok(self.streams[self.stream(id)?].reset_flags)
     }
     pub fn take_packet(&mut self) -> Option<Vec<u8>> {
         let packet = self.outgoing.pop_front()?;
@@ -240,6 +246,7 @@ impl Mux {
             window: 0,
             input: VecDeque::new(),
             reply: None,
+            reset_flags: 0,
         });
         let index = self.streams.len() - 1;
         // The SYN sequence is zero. As in usbmuxd, it consumes one byte.
@@ -484,9 +491,16 @@ impl Mux {
             return Err(refuse!("usbmux TCP ACK outside sent sequence range"));
         }
         // Flags other than the state's one expected value tear the stream
-        // down with an RST, as usbmuxd's connection_teardown does.
-        let expected = if connecting { SYN | ACK } else { ACK };
-        if flags != expected {
+        // down with an RST, as usbmuxd's connection_teardown does. On an
+        // open stream accept ACK-bearing segments (including PSH+ACK); FIN
+        // is not supported and is treated as reset.
+        let acceptable = if connecting {
+            flags == (SYN | ACK)
+        } else {
+            flags & ACK != 0 && flags & (SYN | RST | FIN) == 0
+        };
+        if !acceptable {
+            stream.reset_flags = flags;
             stream.state = StreamState::Reset;
             stream.reply = Some(RST);
             return Ok(());
@@ -592,7 +606,7 @@ mod tests {
         let mut read = [0; 2];
         assert_eq!(mux.read(id, &mut read), Ok(2));
         assert_eq!(&read, b"ok");
-        // Any flags but ACK on an open stream tear it down with an RST.
+        // FIN on an open stream is not supported; tear it down with an RST.
         while mux.take_packet().is_some() {}
         mux.receive(&wire(
             TCP,
@@ -603,6 +617,24 @@ mod tests {
         let reset = mux.take_packet().unwrap();
         assert_eq!(reset[MUX2_HEADER + 13], RST);
         assert_eq!(mux.stream_state(id), Ok(StreamState::Reset));
+    }
+
+    #[test]
+    fn open_stream_accepts_psh_ack_data_segments() {
+        const PSH: u8 = 8;
+        let (mut mux, id) = connected();
+        let mut packet = tcp_header(62078, id.port, 1, 1, PSH | ACK, 256).to_vec();
+        packet.extend_from_slice(b"data");
+        mux.receive(&wire(TCP, &packet, 2)).unwrap();
+        mux.take_packet();
+        let mut out = [0; 4];
+        assert_eq!(mux.read(id, &mut out), Ok(4));
+        assert_eq!(&out, b"data");
+        assert_eq!(mux.stream_state(id), Ok(StreamState::Open));
+        // Pure ACK (window update) is still accepted.
+        mux.receive(&wire(TCP, &tcp_header(62078, id.port, 5, 1, ACK, 512), 2))
+            .unwrap();
+        assert_eq!(mux.stream_state(id), Ok(StreamState::Open));
     }
     #[test]
     fn pinned_wire_vectors_version_setup_syn_and_scaled_window() {
