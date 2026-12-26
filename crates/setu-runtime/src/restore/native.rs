@@ -29,10 +29,15 @@ impl Ports for UsbClient<'_> {
         let state = self.state(h).map_err(transport)?;
         match state {
             MuxStreamState::Connecting => return Poll::Pending,
-            MuxStreamState::Refused | MuxStreamState::Reset => {
-                return Poll::Ready(Err(transport(alloc::format!(
-                    "usbmux peer refused/reset stream (state={state:?} handle={h:?})"
-                ))));
+            MuxStreamState::Refused => {
+                return Poll::Ready(Err(transport(
+                    "usbmux peer refused stream during read",
+                )));
+            }
+            MuxStreamState::Reset => {
+                return Poll::Ready(Err(transport(
+                    "usbmux peer reset stream during read",
+                )));
             }
             _ => {}
         }
@@ -61,10 +66,15 @@ impl Ports for UsbClient<'_> {
                     Poll::Ready(Ok(n))
                 }
             }
-            _ => Poll::Ready(Err(transport(alloc::format!(
-                "usbmux stream closed/refused/reset during write (state={state:?} handle={h:?} len={})",
-                b.len()
-            )))),
+            MuxStreamState::Refused => Poll::Ready(Err(transport(
+                "usbmux stream refused during write",
+            ))),
+            MuxStreamState::Reset => Poll::Ready(Err(transport(
+                "usbmux stream reset during write",
+            ))),
+            MuxStreamState::Closed => Poll::Ready(Err(transport(
+                "usbmux stream closed during write",
+            ))),
         }
     }
     fn close(&mut self, h: MuxStream) -> Poll<Result<()>> {
