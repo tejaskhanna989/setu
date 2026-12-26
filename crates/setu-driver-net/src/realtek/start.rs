@@ -198,11 +198,8 @@ impl<R: Registers, T: Timer> Hardware<'_, R, T> {
                     }
                     39 => {
                         // Linux rtl_hw_start_8106 (RTL8106e, fast Ethernet, PCIe).
-                        r.write32(FUNC_EVENT, r.read32(FUNC_EVENT) | 0x0028_00);
-                        r.write32(
-                            MISC,
-                            (r.read32(MISC) | DISABLE_LAN_EN) & !EARLY_TALLY_EN,
-                        );
+                        r.write32(FUNC_EVENT, r.read32(FUNC_EVENT) | 0x0000_2800);
+                        r.write32(MISC, (r.read32(MISC) | DISABLE_LAN_EN) & !EARLY_TALLY_EN);
                         r.write8(MCU, r.read8(MCU) | EN_NDP | EN_OOB_RESET);
                         r.write8(DLL_POWER, r.read8(DLL_POWER) & !PFM_EN);
                         self.aspm_entry_latency(0x2f)?; // L0 7us, L1 32us.
