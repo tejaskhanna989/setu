@@ -58,9 +58,13 @@ pub fn split_boots(text: &str) -> Vec<&str> {
         .map(|(at, marker)| (at, at + marker.len()))
         .collect();
     cuts.sort_unstable();
+    cuts.dedup();
     let mut parts = Vec::with_capacity(cuts.len() + 1);
     let mut from = 0;
     for (at, end) in cuts {
+        if at < from {
+            continue;
+        }
         parts.push(&text[from..at]);
         from = end;
     }
