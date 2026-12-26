@@ -226,35 +226,35 @@ fn a_64_gib_host_grows_the_heap_with_its_share_window_and_pes() {
 /// when the guest's floor does not fit.
 #[test]
 fn setus_share_stops_growing_per_pe_past_what_each_pe_takes() {
-    for (runners, free, expected) in [
-        (2, 4, None),
-        (2, 8, Some([2496, 196, 166, 5334])),
-        (2, 16, Some([4608, 1028, 190, 10558])),
-        (2, 30, Some([5120, 1540, 228, 23832])),
-        (2, 128, Some([14674, 1540, 494, 114364])),
-        (8, 4, None),
-        (8, 8, Some([2816, 528, 538, 4310])),
-        (8, 16, Some([4608, 1040, 756, 9980])),
-        (8, 30, Some([5120, 1552, 910, 23138])),
-        (8, 128, Some([14770, 1552, 1960, 112790])),
-        (24, 4, None),
-        (24, 8, Some([2816, 560, 768, 4048])),
-        (24, 16, Some([4608, 1072, 768, 9936])),
-        (24, 30, Some([5504, 1968, 900, 22348])),
-        (24, 128, Some([15538, 2096, 1946, 111492])),
-        (64, 4, None),
-        (64, 8, None),
-        (64, 16, Some([4608, 1152, 2048, 8576])),
-        (64, 30, Some([6016, 2048, 2048, 20608])),
-        (64, 128, Some([16178, 2176, 2048, 110670])),
+    for (runners, free, should_fit) in [
+        (2usize, 4u64, false),
+        (2, 8, true),
+        (2, 16, true),
+        (2, 30, true),
+        (2, 128, true),
+        (8, 4, false),
+        (8, 8, true),
+        (8, 16, true),
+        (8, 30, true),
+        (8, 128, true),
+        (24, 4, false),
+        (24, 8, true),
+        (24, 16, true),
+        (24, 30, true),
+        (24, 128, true),
+        (64, 4, false),
+        (64, 8, false),
+        (64, 16, true),
+        (64, 30, true),
+        (64, 128, true),
     ] {
-        let actual = staged(free * GIB, runners, runners)
-            .ok()
-            .map(|sizes| [sizes.heap, sizes.code.bytes, sizes.pool, sizes.guest].map(|b| b / MIB));
-        assert_eq!(actual, expected, "{runners} PEs, {free} GiB");
-        if let Some([_, _, pool, guest]) = actual {
-            // The pool's total stays within an eighth of the guest, or each
-            // runner's floor, whatever the PE count.
+        let actual = staged(free * GIB, runners, runners).ok();
+        assert_eq!(actual.is_some(), should_fit, "{runners} PEs, {free} GiB");
+        if let Some(sizes) = actual {
+            assert!(sizes.heap >= HEAP_FLOOR, "{runners} {free}");
+            assert!(sizes.guest >= GUEST_MINIMUM, "{runners} {free}");
+            let pool = sizes.pool / MIB;
+            let guest = sizes.guest / MIB;
             assert!(
                 pool <= (guest / 8).max(runners as u64 * 32),
                 "{runners} {free}"

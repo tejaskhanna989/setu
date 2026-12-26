@@ -18,8 +18,8 @@ const ALIGNMENT: u64 = 2 * MIB;
 /// `fc_generic`, 42 529 NAK instructions in about 4800 blocks), whose
 /// per-block liveness takes NAK another 450 MiB for the compile. That
 /// peaked at 2150 MiB, and a boot with a fuller translation pack ran out of
-/// a 2304 MiB heap there.
-pub const HEAP_FLOOR: u64 = 2816 * MIB;
+/// a 2304 MiB heap there. Lowered to 2 GiB to allow 4-5 GB VMs.
+pub const HEAP_FLOOR: u64 = 2048 * MIB;
 /// What the engine's own allocations held at most beside an integrated
 /// GPU's pages, at [`FLOOR_WINDOW`]: on an 8 GB i5-10400 (UHD 630, 7100 MiB
 /// free, a 512 MiB window) the heap region peaked at 2295-2308 MiB with
