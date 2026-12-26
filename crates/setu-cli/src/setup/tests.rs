@@ -8384,7 +8384,7 @@ fn an_older_stick_s_log_is_made_longer_with_every_boot_it_held() {
         // or its first lines are written apart.
         // A released loader's boots under its name, this tree's under this
         // build's.
-        let name = if kind == "released" { "SETU" } else { "SETU" };
+        let name = "SETU";
         let marker = |boot: u64| format!("=== {name} BOOT {boot} ===\n");
         let kept: Vec<u64> = (1..=before.boots)
             .filter(|&boot| {
