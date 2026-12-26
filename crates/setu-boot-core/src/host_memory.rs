@@ -136,13 +136,13 @@ pub const GUEST_FLOOR: u64 = 3 * GIB;
 /// otherwise be refused or leave an integrated GPU under [`GPU_STARVED`]: an
 /// 8 GB i5-10400 (UHD 630) reached Setup with a guest of 2816 MiB on 0.6.1
 /// (WindowServer, MenuBarAgent and the Language Chooser up), its crashes the
-/// GPU's, not memory pressure. Lowered to 2 GiB to allow 4-5 GB hosts/VMs.
-pub const GUEST_LEAST: u64 = 2 * GIB;
+/// GPU's, not memory pressure. Lowered to 1.5 GiB to allow 4-5 GB hosts/VMs.
+pub const GUEST_LEAST: u64 = 1536 * MIB;
 /// The least guest a host short even of [`GUEST_LEAST`] is planned with,
 /// where it would otherwise be refused: a virtual machine's firmware can
 /// leave only about 3 GB of RAM usable, and the boot is tried there rather
 /// than refused. macOS may not reach its desktop with so little.
-pub const GUEST_MINIMUM: u64 = 1536 * MIB;
+pub const GUEST_MINIMUM: u64 = 1024 * MIB;
 /// The integrated GPU's bound on Linux's pages ([`page_bound`]) under which
 /// a host takes the guest down to [`GUEST_LEAST`] for it: the 8 GB i5-10400
 /// above held its 522-616 MiB nearly full, and WindowServer died 10 times.

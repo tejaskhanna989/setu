@@ -458,7 +458,7 @@ fn too_little_ram_says_how_much_is_needed() {
         text.contains("this PC has 2.0 GB of RAM free; Setu needs at least"),
         "{text}"
     );
-    assert!(text.contains("2.00 GB for macOS"), "{text}");
+    assert!(text.contains("1.50 GB for macOS"), "{text}");
     assert!(staged(5 * GIB, 2, 2).is_ok());
     assert!(staged(free(8), 2, 2).is_ok());
 }
@@ -847,7 +847,7 @@ fn a_host_short_of_an_integrated_gpus_least_share_is_refused() {
         text.contains("this PC has 5.0 GB of RAM free; Setu needs at least"),
         "{text}"
     );
-    assert!(text.contains("2.00 GB for macOS"), "{text}");
+    assert!(text.contains("1.50 GB for macOS"), "{text}");
     assert!(
         text.contains("and the rest for its own memory and the graphics built into the processor"),
         "{text}"
