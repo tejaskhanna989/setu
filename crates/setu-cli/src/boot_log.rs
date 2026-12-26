@@ -1494,7 +1494,7 @@ pub(crate) mod tests {
         // This tree's boots under this build's name, the released loader's
         // under its own.
         for boot in 1..=7 {
-            let name = if boot <= 5 { "SETU" } else { "SETU" };
+            let name = "SETU";
             let marker = format!("=== {name} BOOT {boot} ===\n");
             assert!(text.contains(&marker), "{marker}");
         }
