@@ -6602,10 +6602,7 @@ fn a_stick_records_its_setu_version_and_an_update_brings_an_older_one_to_this_on
 fn an_older_setu_asks_before_it_changes_a_newer_stick_and_a_no_changes_nothing() {
     let f = made_by(Some("99.0.0"));
     let status = rerun(&f, |c| c.action = Action::Status).unwrap();
-    assert!(
-        status.contains("99.0.0, newer than this setu"),
-        "{status}"
-    );
+    assert!(status.contains("99.0.0, newer than this setu"), "{status}");
     let before = (snapshot(&f.esp), snapshot(&setu_volume(&f)));
     let unchanged = || {
         assert_eq!(
