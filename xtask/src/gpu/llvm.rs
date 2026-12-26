@@ -359,8 +359,11 @@ fn configured_headers(llvm: &Path, generated: &Path) -> Result<()> {
         .context("reading InstrumentorRuntimeHelper.h")?;
     let output = generated.join("llvm/Transforms/IPO/InstrumentorVariables.inc");
     fs::create_dir_all(output.parent().context("InstrumentorVariables.inc")?)?;
-    fs::write(&output, template.replace("@LLVM_INSTRUMENTOR_RUNTIME_HELPER@", &helper))
-        .with_context(|| format!("writing {}", output.display()))?;
+    fs::write(
+        &output,
+        template.replace("@LLVM_INSTRUMENTOR_RUNTIME_HELPER@", &helper),
+    )
+    .with_context(|| format!("writing {}", output.display()))?;
     Ok(())
 }
 
